@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stddef.h>
-#define FOX_VERSION "1.0"
+#define FOX_VERSION "1.1"
 #define PFAD 1024
 
 // --- Speicherorte ---
@@ -86,3 +86,9 @@ int cheat_schritte(void);
 bool cheat_dazu(uint16_t adr, uint8_t wert);
 void cheat_weg(int i);
 void cheat_frame(void);                  // nach jedem C64-Bild
+
+// --- Archive (archiv.c) ---
+bool bib_ist_archiv(const char *name);
+bool bib_fertig(const char *name, bool demo, char *out, size_t n); // startbare Datei, falls schon geladen
+int archiv_auspacken(const char *datei, const char *name, bool demo, char *haupt, size_t hn, char *msg, size_t mn);
+bool archiv_haupt(const char *name, char *out, size_t n);

@@ -47,13 +47,14 @@ const char *basisname(const char *p) { const char *s = strrchr(p, '/'); return s
 static const struct { const char *e, *art, *ordner; } FORMATE[] = {
   {"d64","Diskette","Disketten"},{"g64","Diskette","Disketten"},{"d71","Diskette","Disketten"},{"d81","Diskette","Disketten"},
   {"m3u","Diskette","Disketten"},{"t64","Kassette","Kassetten"},{"tap","Kassette","Kassetten"},{"crt","Modul","Module"},
-  {"prg","Programm","Programme"},{"p00","Programm","Programme"},{"zip","Archiv","Archive"},{0}};
+  {"prg","Programm","Programme"},{"p00","Programm","Programme"},{"zip","Archiv","Archive"},{"7z","Archiv","Archive"},{"rar","Archiv","Archive"},{0}};
 static int format(const char *name) {
   const char *e = strrchr(name, '.'); if (!e) return -1;
   for (int i = 0; FORMATE[i].e; i++) if (!strcasecmp(e + 1, FORMATE[i].e)) return i;
   return -1;
 }
 bool bib_endung_ok(const char *n) { return format(n) >= 0; }
+bool bib_ist_archiv(const char *n) { int f = format(n); return f >= 0 && !strcmp(FORMATE[f].art, "Archiv"); }
 const char *bib_art(const char *n) { int f = format(n); return f < 0 ? "" : FORMATE[f].art; }
 bool bib_ist_bild(const char *n) { const char *e = strrchr(n, '.'); return e && (!strcasecmp(e, ".png") || !strcasecmp(e, ".jpg") || !strcasecmp(e, ".jpeg")); }
 bool bib_klingt_nach_demo(const char *n) { char k[300]; size_t i = 0; for (; n[i] && i < 299; i++) k[i] = n[i] >= 'A' && n[i] <= 'Z' ? n[i] + 32 : n[i]; k[i] = 0; return strstr(k, "demo") || strstr(k, "intro") || strstr(k, "xmas") || strstr(k, "christmas") || strstr(k, "newyear"); }
@@ -71,12 +72,15 @@ bool bib_zielpfad(const char *name, bool demo, char *out, size_t n) {
   }
   s[j] = 0;
   if (!bib_endung_ok(s)) return false;
-  char o[PFAD + 64]; snprintf(o, sizeof o, "%s/spiele/%s", basis, demo ? "Demos" : bib_ordner(s));
+  char o[PFAD + 64]; snprintf(o, sizeof o, "%s/spiele/%s", basis, demo && !bib_ist_archiv(s) ? "Demos" : bib_ordner(s));
   ordner_anlegen(o);
   return snprintf(out, n, "%s/%s", o, s) < (int)n;
 }
 
+bool bib_fertig(const char *name, bool demo, char *o, size_t n) { char s[PFAD]; if (bib_ist_archiv(name)) return bib_zielpfad(name, demo, s, sizeof s) && archiv_haupt(s, o, n); return bib_zielpfad(name, demo, o, n) && datei_da(o); }
+
 static void dazu(const char *pfad, const char *datei, long groesse) {
+  char h[PFAD]; if (bib_ist_archiv(datei) && archiv_haupt(datei, h, sizeof h)) return; // schon entpackt, Inhalt steht in der Liste
   if (spiele_n == platz) {
     int neu = platz ? platz * 2 : 128; Spiel *t = realloc(spiele, neu * sizeof *t);
     if (!t) return; spiele = t; platz = neu;

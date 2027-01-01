@@ -55,15 +55,16 @@ static void empfangen(int s, const char *name, bool demo, const char *zu, char *
   if (bib_ist_bild(name)) { // Cover: gehoert zu einem vorhandenen Spiel
     if (!erlaubter_pfad(zu)) { meldung(s, 400, false, "Bitte zuerst das Spiel schicken und dann dort auf „Cover“ tippen"); return; }
     snprintf(z, sizeof z, "%.1000s", zu); strcpy(strrchr(z, '.'), !strcasecmp(strrchr(name, '.'), ".png") ? ".png" : ".jpg");
-  } else if (!bib_zielpfad(name, demo, z, sizeof z)) { meldung(s, 415, false, "Das ist keine C64-Datei (erlaubt: D64, G64, D71, D81, T64, TAP, CRT, PRG, P00, M3U, ZIP)"); return; }
+  } else if (!bib_zielpfad(name, demo, z, sizeof z)) { meldung(s, 415, false, "Das ist keine C64-Datei (erlaubt: D64, G64, D71, D81, T64, TAP, CRT, PRG, P00, M3U und gepackt als ZIP, 7z, RAR)"); return; }
   static int nr; pthread_mutex_lock(&m); int meine = ++nr; pthread_mutex_unlock(&m);
   snprintf(t, sizeof t, "%s.%d.teil", z, meine); FILE *f = fopen(t, "wb"); if (!f) { meldung(s, 500, false, "Auf der PS5 konnte nicht gespeichert werden"); return; }
   if (rn > (size_t)lang) rn = lang;
   bool ok = fwrite(rest, 1, rn, f) == rn; long offen = lang - (long)rn; char b[32768];
   while (ok && offen > 0) { ssize_t r = recv(s, b, offen < (long)sizeof b ? (size_t)offen : sizeof b, 0); if (r <= 0) { ok = false; break; } ok = fwrite(b, 1, r, f) == (size_t)r; offen -= r; }
   ok = fclose(f) == 0 && ok; if (ok) ok = rename(t, z) == 0; if (!ok) { unlink(t); meldung(s, 500, false, "Übertragung abgebrochen"); return; }
+  msg[0] = 0; if (bib_ist_archiv(z)) { char h[PFAD]; bool gut = archiv_auspacken(z, z, demo, h, sizeof h, msg, sizeof msg) > 0; unlink(z); if (!gut) { meldung(s, 200, false, msg); return; } snprintf(z, sizeof z, "%s", h); }
   pthread_mutex_lock(&m); neu_da = true; pthread_mutex_unlock(&m);
-  if (bib_ist_bild(z)) snprintf(msg, sizeof msg, "Cover gespeichert"); else snprintf(msg, sizeof msg, "%s liegt jetzt im Ordner „%s“", basisname(z), demo ? "Demos" : bib_ordner(z));
+  if (*msg) {} else if (bib_ist_bild(z)) snprintf(msg, sizeof msg, "Cover gespeichert"); else snprintf(msg, sizeof msg, "%s liegt jetzt im Ordner „%s“", basisname(z), demo ? "Demos" : bib_ordner(z));
   cJSON *o = cJSON_CreateObject(); cJSON_AddBoolToObject(o, "ok", true); cJSON_AddStringToObject(o, "text", msg); cJSON_AddStringToObject(o, "pfad", z);
   char *j = cJSON_PrintUnformatted(o); cJSON_Delete(o); if (j) antwort(s, 200, "application/json; charset=utf-8", j, strlen(j)); free(j);
 }

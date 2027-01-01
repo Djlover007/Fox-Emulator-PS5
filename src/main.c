@@ -193,10 +193,12 @@ static void stand_pfad(char *o, size_t n, const char *spiel, const char *end) { 
 static uint32_t vorschau[384 * 272]; static char vorschau_von[PFAD];
 static void vorschau_sichern(void) { if (!bild || bild_w < 160) return; char p[PFAD]; static uint32_t v[384 * 272]; for (int y = 0; y < 272; y++) for (int x = 0; x < 384; x++) v[y * 384 + x] = bild[(y * bild_h / 272) * bild_pitch + x * bild_w / 384] | 0xFF000000; stand_pfad(p, sizeof p, spiel_pfad, "bild"); datei_schreiben(p, v, sizeof v); vorschau_von[0] = 1; vorschau_von[1] = 0; }
 static bool vorschau_holen(const char *spiel) { static bool da; if (strcmp(vorschau_von, spiel)) { char p[PFAD]; size_t n; stand_pfad(p, sizeof p, spiel, "bild"); char *d = datei_lesen(p, &n); da = d && n == sizeof vorschau; if (da) memcpy(vorschau, d, n); free(d); snprintf(vorschau_von, sizeof vorschau_von, "%s", spiel); } return da; }
-static void spiel_starten(const char *pfad, const char *name, bool weiter) {
-  log_zeile("start: %s", pfad && *pfad ? pfad : "BASIC"); if (ton_dev) SDL_ClearQueuedAudio(ton_dev);
-  ein_anwenden(); if (!kern_laden(pfad && *pfad ? pfad : NULL)) { melde("Das Spiel konnte nicht geladen werden"); return; }
-  snprintf(spiel_pfad, sizeof spiel_pfad, "%s", pfad ? pfad : ""); snprintf(spiel_name, sizeof spiel_name, "%s", name); modus = SPIEL; pause_offen = false; sperre = true; { char c[PFAD]; stand_pfad(c, sizeof c, spiel_pfad, "cheats"); cheat_laden(c); }
+static void spiel_starten(const char *pfad0, const char *name0, bool weiter) {
+  char pfad[PFAD], name[200]; snprintf(pfad, sizeof pfad, "%s", pfad0 ? pfad0 : ""); snprintf(name, sizeof name, "%s", name0); // Kopien, die Liste wird evtl. neu eingelesen
+  if (bib_ist_archiv(pfad)) { char h[PFAD], t[300]; if (!archiv_haupt(pfad, h, sizeof h)) { bool ok = archiv_auspacken(pfad, pfad, strcasestr(pfad, "/demos/") != NULL, h, sizeof h, t, sizeof t) > 0; melde(t); if (!ok) return; bib_einlesen(); } snprintf(pfad, sizeof pfad, "%s", h); }
+  log_zeile("start: %s", *pfad ? pfad : "BASIC"); if (ton_dev) SDL_ClearQueuedAudio(ton_dev);
+  ein_anwenden(); if (!kern_laden(*pfad ? pfad : NULL)) { melde("Das Spiel konnte nicht geladen werden"); return; }
+  snprintf(spiel_pfad, sizeof spiel_pfad, "%s", pfad); snprintf(spiel_name, sizeof spiel_name, "%s", name); modus = SPIEL; pause_offen = false; sperre = true; { char c[PFAD]; stand_pfad(c, sizeof c, spiel_pfad, "cheats"); cheat_laden(c); }
   if (weiter) { char p[PFAD]; stand_pfad(p, sizeof p, spiel_pfad, "auto"); ton_stumm = true; if (!kern_wiederherstellen(p)) melde("Der alte Spielstand passt nicht, das Spiel startet neu"); ton_stumm = false; }
 }
 static void spiel_beenden(void) { char p[PFAD]; vorschau_sichern(); stand_pfad(p, sizeof p, spiel_pfad, "auto"); kern_speichern(p); kern_entladen(); if (ton_dev) SDL_ClearQueuedAudio(ton_dev); modus = MENUE; pause_offen = false; }
@@ -370,7 +372,7 @@ static void r_laden(void) {
     Angebot *g = &angebote[treffer[w]]; char c[PFAD], z[300], e[8]; if (netz_cover(g, c, sizeof c) && cover_laden(c)) cover_zeigen(1204, 246, 580, 340); else { rund(1204, 246, 580, 340, 16, 0xFF3B3BB0, 255); logo(1394, 316, 200); }
     text(1204, 640, g->name, 34, 1, C_TEXT, 580); endung_gross(g->datei, e); int x = marke(1204, 660, e, format_farbe(bib_art(g->datei))); if (g->demo) x = marke(x, 660, "Demo", 0xFFF0A0E0); snprintf(z, sizeof z, g->groesse ? "%s, %ld KB" : "%s", bib_art(g->datei), (g->groesse + 1023) / 1024); text(x, 690, z, 25, 0, C_MATT, 1784 - x);
     int y = absatz(1204, 742, 580, *g->info ? g->info : g->datei, 25, C_TEXT); snprintf(z, sizeof z, "Lizenz: %s", g->lizenz); text(1204, y, z, 23, 0, C_MATT, 580); text(1204, y + 32, g->quelle, 23, 0, C_MATT, 580);
-    da = g->da; if (da && DR(KREUZ)) { bib_zielpfad(g->datei, g->demo, start, sizeof start); snprintf(sname, sizeof sname, "%s", g->name); } else if (DR(KREUZ | QUADRAT) && st != 1) los = treffer[w];
+    da = g->da; if (da && DR(KREUZ)) { if (!bib_fertig(g->datei, g->demo, start, sizeof start)) g->da = false; snprintf(sname, sizeof sname, "%s", g->name); } else if (DR(KREUZ | QUADRAT) && st != 1) los = treffer[w];
   } else { rund(96, OBEN, 1020, 120, 16, C_KARTE, 220); text(124, OBEN + 70, angebote_n ? "In dieser Kategorie ist noch nichts" : "Liste wird geholt …", 30, 1, C_TEXT, 0); }
   netz_freigeben();
   if (st == 1) { rund(1204, 872, 580, 20, 10, C_KARTE2, 255); int b = (int)(580 * a); if (b > 20) rund(1204, 872, b, 20, 10, C_ORANGE, 255); char z[330]; snprintf(z, sizeof z, "%s: %d %%", t, (int)(a * 100)); text(1204, 924, z, 25, 1, C_TEXT, 580); }

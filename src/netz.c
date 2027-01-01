@@ -153,7 +153,7 @@ static bool quelle_lesen(Liste *l, const char *q, char *f, size_t fn) {
   if (!k) { snprintf(f, fn, "Dort liegt keine lesbare Spieleliste"); return false; }
   return true;
 }
-static void da_pruefen(Angebot *a) { char z[PFAD]; a->da = bib_zielpfad(a->datei, a->demo, z, sizeof z) && datei_da(z); }
+static void da_pruefen(Angebot *a) { char z[PFAD]; a->da = bib_fertig(a->datei, a->demo, z, sizeof z); }
 static void *laden_thread(void *u) {
   (void)u;
   for (;;) {
@@ -195,7 +195,7 @@ static void *cover_thread(void *u) {
   pthread_mutex_lock(&cm); c_laeuft = false; if (!ok) snprintf(c_kein, sizeof c_kein, "%s", a->bild); pthread_mutex_unlock(&cm); free(a); return NULL;
 }
 bool netz_cover(const Angebot *a, char *o, size_t n) {
-  char z[PFAD]; if (bib_zielpfad(a->datei, a->demo, z, sizeof z) && bib_cover(z, o, n)) return true;
+  char z[PFAD]; if ((bib_fertig(a->datei, a->demo, z, sizeof z) || bib_zielpfad(a->datei, a->demo, z, sizeof z)) && bib_cover(z, o, n)) return true;
   if (!*a->bild) return false; cover_pfad(a, o, n); if (datei_da(o)) return true;
   pthread_mutex_lock(&cm); bool los = !c_laeuft && strcmp(c_kein, a->bild); if (los) c_laeuft = true; pthread_mutex_unlock(&cm);
   if (los) { Angebot *k = malloc(sizeof *k); if (k) *k = *a; if (!k || !faden(cover_thread, k)) { free(k); pthread_mutex_lock(&cm); c_laeuft = false; pthread_mutex_unlock(&cm); } }
@@ -215,9 +215,11 @@ static void *dl_thread(void *u) {
     else if (!inhalt_ok(&p)) status(3, 0, "Die Seite hat keine Spieldatei geliefert", NULL);
     else if (!datei_schreiben(z, p.d, p.n)) status(3, 0, "Speichern ging nicht. Ist noch Platz frei?", NULL);
     else {
-      cover_daneben(a, z);
-      netz_sperren(); for (int i = 0; i < angebote_n; i++) if (!strcmp(angebote[i].url, a->url)) angebote[i].da = true; netz_freigeben();
-      snprintf(t, sizeof t, "%s liegt jetzt im Ordner „%s“", a->name, a->demo ? "Demos" : bib_ordner(a->datei)); status(2, 1, t, z);
+      bool ok = true; t[0] = 0;
+      if (bib_ist_archiv(z)) { char h[PFAD]; status(1, 1, "Wird entpackt", NULL); ok = archiv_auspacken(z, z, a->demo, h, sizeof h, t, sizeof t) > 0; unlink(z); if (ok) snprintf(z, sizeof z, "%s", h); }
+      else snprintf(t, sizeof t, "%s liegt jetzt im Ordner „%s“", a->name, a->demo ? "Demos" : bib_ordner(a->datei));
+      if (ok) { cover_daneben(a, z); netz_sperren(); for (int i = 0; i < angebote_n; i++) if (!strcmp(angebote[i].url, a->url)) angebote[i].da = true; netz_freigeben(); status(2, 1, t, z); }
+      else status(3, 0, t, NULL);
     }
     free(p.d);
   }

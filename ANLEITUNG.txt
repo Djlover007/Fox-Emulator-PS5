@@ -1,4 +1,4 @@
-Fox C64 1.0 - C64-Emulator für die PS5 (Jailbreak nötig). Design by Mr.Fox
+Fox C64 1.1 - C64-Emulator für die PS5 (Jailbreak nötig). Design by Mr.Fox
 
 INSTALLIEREN
 1. Den ganzen Ordner "FoxC64" per FTP (z. B. mit Fox PS5) nach /data/homebrew/ kopieren.
@@ -9,12 +9,13 @@ INSTALLIEREN
 SPIELE
 - In der App unter "Spiele laden", oder vom Handy per QR-Code unter "Handy".
 - Per FTP nach /data/homebrew/FoxC64/spiele/ oder auf USB in den Ordner "c64".
-- Formate: D64 G64 D71 D81 (Diskette), T64 TAP (Kassette), CRT (Modul), PRG P00 (Programm), M3U, ZIP.
+- Formate: D64 G64 D71 D81 (Diskette), T64 TAP (Kassette), CRT (Modul), PRG P00 (Programm), M3U.
+- Gepackte Dateien (ZIP, 7z, RAR) entpackt die App selbst und sortiert den Inhalt ein. Ohne Passwort.
 - Eigenes Cover: Bild mit gleichem Namen neben das Spiel legen (PNG oder JPG), oder vom Handy schicken.
 
 CHEATS: Im Spiel OPTIONS drücken und "Cheats" wählen.
 
 WENN ETWAS NICHT GEHT: Die Datei /data/homebrew/FoxC64/fox-c64.log hilft bei der Fehlersuche.
 
-Lizenz: GPL 3, siehe LICENSE. Verwendet VICE (vice-emu.sourceforge.io), SDL2, curl, OpenSSL, cJSON, stb,
+Lizenz: GPL 3, siehe LICENSE. Verwendet VICE (vice-emu.sourceforge.io), SDL2, curl, OpenSSL, libarchive, cJSON, stb,
 QR-Code-generator und die Schrift Inter. Kaufspiele sind nicht enthalten.
