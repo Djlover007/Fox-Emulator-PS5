@@ -1,4 +1,4 @@
-# Fox C64
+# Fox Emulator PS5
 
 C64- und PS1-Emulator für die PS5 (Jailbreak, `websrv`) im Fox-Stil. Design by Mr.Fox
 

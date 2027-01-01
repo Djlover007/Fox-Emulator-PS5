@@ -1,9 +1,9 @@
-Fox C64 2.0 - C64 und PS1 auf der PS5 (Jailbreak nötig). Design by Mr.Fox
+Fox Emulator PS5 2.1 - C64 und PS1 auf der PS5 (Jailbreak nötig). Design by Mr.Fox
 
 INSTALLIEREN
-1. Den ganzen Ordner "FoxC64" per FTP (z. B. mit Fox PS5) nach /data/homebrew/ kopieren.
-   Danach gibt es /data/homebrew/FoxC64/eboot.elf
-2. Den Homebrew-Starter "websrv" auf der PS5 starten und dort "Fox C64 + PS1" auswählen.
+1. Den ganzen Ordner "FoxEmulatorPS5" per FTP (z. B. mit Fox PS5) nach /data/homebrew/ kopieren.
+   Danach gibt es /data/homebrew/FoxEmulatorPS5/eboot.elf
+2. Den Homebrew-Starter "websrv" auf der PS5 starten und dort "Fox Emulator PS5" auswählen.
    Als einzelner Payload an Port 9021 bekommt die App kein Bild.
 AKTUALISIEREN: Ordner einfach überschreiben. Spiele und Spielstände bleiben erhalten.
 
@@ -11,19 +11,19 @@ UMSCHALTEN: Im Menü OPTIONS drücken, dann wechselt die App zwischen C64 und PS
 
 SPIELE
 - In der App unter "Spiele laden", oder vom Handy per QR-Code unter "Handy".
-- C64 per FTP nach FoxC64/spiele/ oder auf USB in den Ordner "c64".
+- C64 per FTP nach FoxEmulatorPS5/spiele/ oder auf USB in den Ordner "c64".
   D64 G64 D71 D81 (Diskette), T64 TAP (Kassette), CRT (Modul), PRG P00 (Programm), M3U.
-- PS1 per FTP nach FoxC64/spiele/PS1/Spiele/ oder auf USB in den Ordner "ps1".
+- PS1 per FTP nach FoxEmulatorPS5/spiele/PS1/Spiele/ oder auf USB in den Ordner "ps1".
   CUE mit BIN, CHD, PBP, ISO, IMG, EXE. Mehrere CDs: M3U-Datei mit den CUE-Namen.
 - ZIP, 7z und RAR entpackt die App selbst und sortiert den Inhalt ein. Ohne Passwort.
 - Eigenes Cover: Bild mit gleichem Namen neben das Spiel legen (PNG oder JPG), oder vom Handy schicken.
 
 PS1-TASTEN: wie auf der PS1. OPTIONS = START, L3 = SELECT, R3 halten = Vorspulen, Touchpad = Pause und Spielstände.
 PS1-BIOS: Nicht nötig, ein Ersatz ist eingebaut. Falls ein Spiel nicht startet, das BIOS der eigenen PS1
-(scph....bin) nach FoxC64/system/ kopieren.
+(scph....bin) nach FoxEmulatorPS5/system/ kopieren.
 
 CHEATS: Im Spiel das Pausemenü öffnen und "Cheats" wählen.
-WENN ETWAS NICHT GEHT: Die Datei /data/homebrew/FoxC64/fox-c64.log hilft bei der Fehlersuche.
+WENN ETWAS NICHT GEHT: Die Datei /data/homebrew/FoxEmulatorPS5/fox-emulator.log hilft bei der Fehlersuche.
 
 Lizenz: GPL 3, siehe LICENSE. Verwendet VICE, PCSX-ReARMed, SDL2, curl, OpenSSL, libarchive, cJSON, stb,
 QR-Code-generator und die Schrift Inter. Kaufspiele und ein BIOS von Sony sind nicht enthalten.

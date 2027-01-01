@@ -1,4 +1,4 @@
-// Fox C64 - Oberflaeche fuer PS5 (SDL2). Design by Mr.Fox. Lizenz: GPL 2 oder neuer
+// Fox Emulator PS5 - Oberflaeche (SDL2). Design by Mr.Fox. Lizenz: GPL 2 oder neuer
 #include "fox.h"
 #include "libretro.h"
 #include "qrcodegen.h"
@@ -26,7 +26,7 @@
 #pragma GCC diagnostic pop
 #define B 1920
 #define H 1080
-extern const unsigned char a_fett[], a_normal[], a_logo[], a_logo2[]; // Logo: 512x512 RGBA
+extern const unsigned char a_fett[], a_normal[], a_logo[], a_logo2[], a_logo3[]; // Logo: 512x512 RGBA
 
 static SDL_Window *fenster; static SDL_Surface *flaeche; static uint32_t *px; static uint32_t *hinten;
 static SDL_AudioDeviceID ton_dev; static bool ende;
@@ -50,7 +50,8 @@ static void rund(int x, int y, int w, int h, int r, uint32_t c, unsigned a) {
     float d = r - sqrtf((r - i - .5f) * (r - i - .5f) + (r - j - .5f) * (r - j - .5f)) + .5f; if (d <= 0) continue; unsigned k = d >= 1 ? a : (unsigned)(a * d);
     punkt(x + i, y + j, c, k); punkt(x + w - 1 - i, y + j, c, k); punkt(x + i, y + h - 1 - j, c, k); punkt(x + w - 1 - i, y + h - 1 - j, c, k); }
 }
-static void logo(int x, int y, int g) { const unsigned char *bildl = sys == PS1 ? a_logo2 : a_logo;  // Flaechenmittelung beim Verkleinern
+static bool logo_app; // Startbild zeigt das App-Symbol
+static void logo(int x, int y, int g) { const unsigned char *bildl = logo_app ? a_logo3 : sys == PS1 ? a_logo2 : a_logo;  // Flaechenmittelung beim Verkleinern
   for (int j = 0; j < g; j++) for (int i = 0; i < g; i++) {
     int x0 = i * 512 / g, x1 = (i + 1) * 512 / g, y0 = j * 512 / g, y1 = (j + 1) * 512 / g; if (x1 == x0) x1++; if (y1 == y0) y1++;
     unsigned r = 0, gr = 0, b = 0, a = 0, n = (x1 - x0) * (y1 - y0);
@@ -339,8 +340,8 @@ static void spiel_lauf(void) {
 // ---------- Hauptmenue ----------
 static const char *const REITER[] = {"Meine Spiele", "Spiele laden", "Handy", "Einstellungen"}; static int reiter, wahl[4]; static int dl_zuletzt = -1;
 static void kopf(void) {
-  memcpy(px, hinten, B * H * 4); logo(96, 52, 104); text(222, 104, sys == PS1 ? "Fox PS1" : "Fox C64", 46, 1, C_TEXT, 0);
-  int ux = taste(470, 90, "OPTIONS"); text(ux + 14, 100, sys == PS1 ? "zum C64" : "zur PS1", 28, 1, C_ORANGE, 0); text(224, 142, "Design by Mr.Fox", 24, 0, C_MATT, 0);
+  memcpy(px, hinten, B * H * 4); logo(96, 52, 104); text(216, 102, APP_NAME, 34, 1, C_TEXT, 0);
+  int ux = taste(528, 90, "OPTIONS") + 10; for (int i = 0; i < 2; i++) { bool an = (i ? PS1 : C64) == sys; const char *n = i ? "PS1" : "C64"; int b = breite(n, 24, 1) + 20; if (an) rund(ux, 68, b, 44, 22, C_ORANGE, 255); text(ux + 10, 99, n, 24, 1, an ? C_DUNKEL : C_MATT, 0); ux += b; } text(217, 138, "Design by Mr.Fox", 23, 0, C_MATT, 0);
   int w = 0; for (int i = 0; i < 4; i++) w += breite(REITER[i], 28, 1) + 64; int x = B - 96 - w - 62; taste(x - 62, 104, "L1");
   for (int i = 0; i < 4; i++) { int b = breite(REITER[i], 28, 1) + 64; if (i == reiter) rund(x, 74, b, 60, 30, C_ORANGE, 255); text(x + 32, 114, REITER[i], 28, 1, i == reiter ? C_DUNKEL : C_MATT, 0); x += b; } taste(x + 12, 104, "R1");
   for (int i = 0; i < 5; i++) kasten(96 + i * 346, 182, 345, 5, REGENBOGEN[i], 255);
@@ -419,7 +420,7 @@ static void r_handy(void) {
   if (da) { int n = qrcodegen_getSize(qr), s = 624 / n, o = (728 - n * s) / 2; for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) if (qrcodegen_getModule(qr, x, y)) kasten(96 + o + x * s, 216 + o + y * s, s, s, 0xFF0B0B18, 255); } else mitte(460, 590, "Kein Netzwerk", 36, 1, 0xFF0B0B18);
   int y = 290; text(890, y, "Spiele vom Handy schicken", 44, 1, C_TEXT, 0); static const char *const S[] = {"Handy ins gleiche WLAN wie die PS5 bringen.", "QR-Code mit der Handy-Kamera scannen.", "Spiele für C64 oder PS1 auswählen und abschicken, oder eine neue Quelle eintragen."};
   for (int i = 0; i < 3; i++) { y += 84; rund(890, y - 34, 50, 50, 25, C_ORANGE, 255); char z[2] = {'1' + i, 0}; mitte(915, y, z, 28, 1, C_DUNKEL); y = absatz(962, y, 850, S[i], 30, C_TEXT) - 42; }
-  y = absatz(890, y + 90, 920, "Fox C64 legt jede Datei selbst in den richtigen Ordner. Das Spiel kannst du danach gleich vom Handy aus starten. Die App muss dabei offen bleiben.", 27, C_MATT);
+  y = absatz(890, y + 90, 920, "Fox Emulator legt jede Datei selbst in den richtigen Ordner. Das Spiel kannst du danach gleich vom Handy aus starten. Die App muss dabei offen bleiben.", 27, C_MATT);
   if (da) { char z[200]; snprintf(z, sizeof z, "%s", adr); text(890, y + 50, z, 25, 0, C_MATT, 930); } if (web_verbunden()) { rund(890, y + 90, 300, 58, 29, 0xFF1D4A35, 255); mitte(1040, y + 129, "Handy verbunden", 27, 1, C_GUT); }
   hilfe((const char *const[]){"L1", "", "R1", "Bereich wechseln", NULL});
 }
@@ -445,7 +446,7 @@ static void menue(void) {
   if (DR(J(L))) { reiter = (reiter + 3) % 4; neu_gedrueckt = 0; } else if (DR(J(R))) { reiter = (reiter + 1) % 4; neu_gedrueckt = 0; }
   kopf(); int vorher = reiter; if (DR(KREIS)) { if (reiter == 0) frage_ende = true; else reiter = 0; neu_gedrueckt = 0; merk = 0; }
   switch (vorher) { case 0: r_spiele(); break; case 1: r_laden(); break; case 2: r_handy(); break; default: r_einstellungen(); }
-  if (frage_ende) { neu_gedrueckt = merk; kasten(0, 0, B, H, 0xFF06060F, 180); rund(610, 400, 700, 250, 28, 0xFF15152B, 255); mitte(960, 485, "Fox C64 beenden?", 40, 1, C_TEXT); int x = taste(730, 575, "x"); x = text(x + 12, 584, "Beenden", 28, 0, C_TEXT, 0); x = taste(x + 60, 575, "o"); text(x + 12, 584, "Hier bleiben", 28, 0, C_TEXT, 0); if (DR(KREUZ)) ende = true; if (DR(KREIS)) frage_ende = false; }
+  if (frage_ende) { neu_gedrueckt = merk; kasten(0, 0, B, H, 0xFF06060F, 180); rund(610, 400, 700, 250, 28, 0xFF15152B, 255); mitte(960, 485, "Fox Emulator beenden?", 40, 1, C_TEXT); int x = taste(730, 575, "x"); x = text(x + 12, 584, "Beenden", 28, 0, C_TEXT, 0); x = taste(x + 60, 575, "o"); text(x + 12, 584, "Hier bleiben", 28, 0, C_TEXT, 0); if (DR(KREUZ)) ende = true; if (DR(KREIS)) frage_ende = false; }
 }
 static void hintergrund(void) {
   hinten = malloc(B * H * 4); for (int y = 0; y < H; y++) for (int x = 0; x < B; x++) { float t = (float)y / H, d = sqrtf((x - 200.f) * (x - 200.f) + (y - 60.f) * (y - 60.f)) / 1100; float g = d < 1 ? (1 - d) * (1 - d) * .22f : 0; float n = ((x * 7 + y * 13) % 17) / 17.f;
@@ -462,17 +463,17 @@ static void zeigen(void) {
 static void basis_finden(const char *argv0) {
   const char *e = getenv("FOXC64_HOME"); if (e && *e) snprintf(basis, sizeof basis, "%s", e);
   else if (argv0 && argv0[0] == '/' && strrchr(argv0, '/') != argv0 && strstr(argv0, "homebrew")) { snprintf(basis, sizeof basis, "%s", argv0); *strrchr(basis, '/') = 0; }
-  else snprintf(basis, sizeof basis, "/data/homebrew/FoxC64");
-  char p[PFAD + 32]; for (int i = 0; i < 2; i++) { snprintf(p, sizeof p, "%s/spiele", basis); ordner_anlegen(p); snprintf(p, sizeof p, "%s/.test", basis); if (datei_schreiben(p, "1", 1)) { unlink(p); return; } snprintf(basis, sizeof basis, "/data/FoxC64"); } // nur lesbar (z. B. USB)
+  else snprintf(basis, sizeof basis, "/data/homebrew/FoxEmulatorPS5");
+  char p[PFAD + 32]; for (int i = 0; i < 2; i++) { snprintf(p, sizeof p, "%s/spiele", basis); ordner_anlegen(p); snprintf(p, sizeof p, "%s/.test", basis); if (datei_schreiben(p, "1", 1)) { unlink(p); return; } snprintf(basis, sizeof basis, "/data/FoxEmulatorPS5"); } // nur lesbar (z. B. USB)
 }
 int main(int argc, char **argv) {
-  basis_finden(argc ? argv[0] : NULL); log_zeile("Fox C64 %s, Ordner %s", FOX_VERSION, basis);
+  basis_finden(argc ? argv[0] : NULL); log_zeile(APP_NAME " %s, Ordner %s", FOX_VERSION, basis);
   static const char *const O[] = {"Disketten", "Kassetten", "Module", "Programme", "Archive", "Demos", "PS1/Spiele", "PS1/Demos"}; for (int i = 0; i < 8; i++) { char p[PFAD + 64]; snprintf(p, sizeof p, "%s/spiele/%s", basis, O[i]); ordner_anlegen(p); }
   if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER)) { log_zeile("SDL: %s", SDL_GetError()); return 1; }
-  fenster = SDL_CreateWindow("Fox C64", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, B, H, 0); flaeche = SDL_CreateRGBSurfaceWithFormat(0, B, H, 32, SDL_PIXELFORMAT_XRGB8888);
+  fenster = SDL_CreateWindow(APP_NAME, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, B, H, 0); flaeche = SDL_CreateRGBSurfaceWithFormat(0, B, H, 32, SDL_PIXELFORMAT_XRGB8888);
   if (!fenster || !flaeche) { log_zeile("Fenster: %s", SDL_GetError()); return 1; } SDL_SetSurfaceBlendMode(flaeche, SDL_BLENDMODE_NONE); px = flaeche->pixels; SDL_ShowCursor(0);
   if (!stbtt_InitFont(&schrift[0], a_normal, 0) || !stbtt_InitFont(&schrift[1], a_fett, 0)) { log_zeile("Schrift fehlt"); return 1; }
-  hintergrund(); memcpy(px, hinten, B * H * 4); logo(760, 250, 400); mitte(960, 760, "Fox C64", 72, 1, C_TEXT); mitte(960, 815, "Design by Mr.Fox", 30, 0, C_MATT); for (int i = 0; i < 5; i++) kasten(760 + i * 80, 860, 80, 8, REGENBOGEN[i], 255); zeigen();
+  hintergrund(); memcpy(px, hinten, B * H * 4); logo_app = true; logo(760, 250, 400); logo_app = false; mitte(960, 760, APP_NAME, 72, 1, C_TEXT); mitte(960, 815, "Design by Mr.Fox", 30, 0, C_MATT); for (int i = 0; i < 5; i++) kasten(760 + i * 80, 860, 80, 8, REGENBOGEN[i], 255); zeigen();
 #ifndef FOX_TEST
   if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) { SDL_AudioSpec w = {0}, h; w.freq = 48000; w.format = AUDIO_S16LSB; w.channels = 2; w.samples = 512; ton_dev = SDL_OpenAudioDevice(NULL, 0, &w, &h, 0); if (ton_dev) SDL_PauseAudioDevice(ton_dev, 0); }
   if (!ton_dev) log_zeile("Ton: %s", SDL_GetError());

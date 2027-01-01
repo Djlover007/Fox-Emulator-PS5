@@ -1,9 +1,10 @@
-// Fox C64 - gemeinsame Deklarationen. Lizenz: GPL 2 oder neuer
+// Fox Emulator PS5 - gemeinsame Deklarationen. Lizenz: GPL 2 oder neuer
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
 #include <stddef.h>
-#define FOX_VERSION "2.0"
+#define FOX_VERSION "2.1"
+#define APP_NAME "Fox Emulator PS5"
 #define PFAD 1024
 
 // --- Systeme ---

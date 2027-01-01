@@ -10,7 +10,7 @@
 #include <unistd.h>
 #include <openssl/evp.h>
 
-#define KATALOG_URL "https://raw.githubusercontent.com/Djlover007/Fox-C64/main/assets/katalog.json"
+#define KATALOG_URL "https://raw.githubusercontent.com/Djlover007/Fox-Emulator-PS5/main/assets/katalog.json"
 #define MAX_DATEI (4LL << 30)
 extern const unsigned char a_katalog[], a_ca[]; extern const unsigned a_katalog_n, a_ca_n;
 
@@ -50,7 +50,7 @@ static void einstellen(CURL *c, const char *url) {
   curl_easy_setopt(c, CURLOPT_FOLLOWLOCATION, 1L); curl_easy_setopt(c, CURLOPT_MAXREDIRS, 8L);
   curl_easy_setopt(c, CURLOPT_NOSIGNAL, 1L); curl_easy_setopt(c, CURLOPT_CONNECTTIMEOUT, 15L);
   curl_easy_setopt(c, CURLOPT_LOW_SPEED_LIMIT, 50L); curl_easy_setopt(c, CURLOPT_LOW_SPEED_TIME, 30L);
-  curl_easy_setopt(c, CURLOPT_USERAGENT, "Fox-C64/" FOX_VERSION); curl_easy_setopt(c, CURLOPT_FAILONERROR, 1L);
+  curl_easy_setopt(c, CURLOPT_USERAGENT, "Fox-Emulator-PS5/" FOX_VERSION); curl_easy_setopt(c, CURLOPT_FAILONERROR, 1L);
 #ifdef FOX_TEST
   if (getenv("FOX_CA")) { curl_easy_setopt(c, CURLOPT_CAINFO_BLOB, NULL); curl_easy_setopt(c, CURLOPT_CAINFO, getenv("FOX_CA")); }
 #endif
@@ -230,7 +230,7 @@ static void cover_daneben(const Angebot *a, const char *spiel) { // geholtes Cov
 }
 static void *dl_thread(void *u) {
   Angebot *a = u; char f[300], z[PFAD], t[300] = ""; bool ok = false;
-  if (!bib_zielpfad(a->datei, a->demo, z, sizeof z)) status(3, 0, "Dieses Format kennt Fox C64 nicht", NULL);
+  if (!bib_zielpfad(a->datei, a->demo, z, sizeof z)) status(3, 0, "Dieses Format kennt Fox Emulator nicht", NULL);
   else if (!holen_datei(a->url, z, a->sha, f, sizeof f)) status(3, 0, f, NULL);
   else {
     const char *e = strrchr(z, '.');

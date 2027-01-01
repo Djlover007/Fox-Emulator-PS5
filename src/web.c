@@ -84,7 +84,7 @@ static void *bedienen(void *u) {
   long lang = -1; for (char *z = strstr(h, "\r\n"); z; z = strstr(z + 2, "\r\n")) if (!strncasecmp(z + 2, "content-length:", 15)) lang = atol(z + 17);
   char *q = strchr(ziel, '?'); if (q) *q++ = 0;
   char k[32], w[2048]; param(q, "k", k, sizeof k);
-  if (strlen(k) != 16 || CRYPTO_memcmp(k, schluessel, 16)) { const char *t = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><body style='font:18px sans-serif;background:#0c0c0f;color:#eee;padding:2em'>Bitte den QR-Code in Fox C64 auf dem Fernseher neu scannen."; antwort(s, 403, "text/html; charset=utf-8", t, strlen(t)); goto zu; }
+  if (strlen(k) != 16 || CRYPTO_memcmp(k, schluessel, 16)) { const char *t = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><body style='font:18px sans-serif;background:#0c0c0f;color:#eee;padding:2em'>Bitte den QR-Code in Fox Emulator auf dem Fernseher neu scannen."; antwort(s, 403, "text/html; charset=utf-8", t, strlen(t)); goto zu; }
   pthread_mutex_lock(&m); gesehen = true; pthread_mutex_unlock(&m);
   bool post = !strcmp(art, "POST");
   if (!post && !strcmp(ziel, "/")) antwort(s, 200, "text/html; charset=utf-8", a_handy, a_handy_n);

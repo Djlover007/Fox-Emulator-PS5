@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fox C64</title>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fox Emulator PS5</title>
 <style>
 :root{--bg:#0e0e1c;--s:#191930;--s2:#242444;--fg:#f4f4fa;--m:#a9a9c8;--a:#ff8a2a;--l:#2f2f55;--ok:#5fd08a;--bad:#ff7a70}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.45 system-ui,sans-serif;padding:0 16px 48px}
@@ -13,15 +13,15 @@ li div{flex:1;min-width:0;overflow-wrap:anywhere}li small{color:var(--m);display
 .demo{display:flex;gap:12px;align-items:center;min-height:48px}.demo input{width:24px;height:24px;accent-color:var(--a)}li .k{display:flex;flex-direction:column;gap:6px;flex:none}li .k button{width:100%}
 .ok{color:var(--ok)}.bad{color:var(--bad)}[role=status]{min-height:1.5em;margin:10px 0 0}
 </style></head><body><main>
-<header><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M17 8 40 28H60L83 8 88 50 50 94 12 50Z" fill="#f77c1c"/><path d="M12 50 40 60 50 94ZM88 50 60 60 50 94Z" fill="#fff1dc"/><path d="M29 46 43 52 31 55ZM71 46 57 52 69 55ZM43 82H57L50 94Z" fill="#241009"/></svg><div><h1>Fox C64</h1><p>Verbunden mit deiner PS5</p></div></header><div class="bar"></div>
-<h2>Spiele auf die PS5 schicken</h2><p class="hint">C64- und PS1-Spiele, mehrere Dateien auf einmal gehen auch. ZIP, 7z und RAR entpackt Fox C64 selbst und legt alles in den richtigen Ordner.</p>
+<header><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M17 8 40 28H60L83 8 88 50 50 94 12 50Z" fill="#f77c1c"/><path d="M12 50 40 60 50 94ZM88 50 60 60 50 94Z" fill="#fff1dc"/><path d="M29 46 43 52 31 55ZM71 46 57 52 69 55ZM43 82H57L50 94Z" fill="#241009"/></svg><div><h1>Fox Emulator PS5</h1><p>Verbunden mit deiner PS5</p></div></header><div class="bar"></div>
+<h2>Spiele auf die PS5 schicken</h2><p class="hint">C64- und PS1-Spiele, mehrere Dateien auf einmal gehen auch. ZIP, 7z und RAR entpackt die App selbst und legt alles in den richtigen Ordner.</p>
 <label class="demo"><input id="d" type="checkbox"> Es sind Demos, keine Spiele</label><label class="file">Dateien auswählen<input id="f" type="file" multiple></label><ul id="up" aria-live="polite"></ul>
 <h2>Neue Quelle eintragen</h2><p class="hint">Adresse eines GitHub-Projekts, eines freien Spiels bei Archive.org oder einer eigenen Spieleliste (JSON).</p>
 <form id="qf"><input id="q" type="url" required placeholder="https://github.com/…" aria-label="Adresse der Quelle"><button>Quelle eintragen</button></form><p role="status" id="qs"></p><ul id="ql"></ul>
-<h2>Spiele in Fox C64</h2><input id="such" type="search" placeholder="Suchen" aria-label="Spiele durchsuchen"><p role="status" id="ss"></p><ul id="sl"></ul>
+<h2>Deine Spiele</h2><input id="such" type="search" placeholder="Suchen" aria-label="Spiele durchsuchen"><p role="status" id="ss"></p><ul id="sl"></ul>
 </main><script>
 const K=new URLSearchParams(location.search).get('k'),$=i=>document.getElementById(i);let S=[];
-const api=(p,a={},o)=>fetch(p+'?'+new URLSearchParams({k:K,...a}),o).then(r=>r.json()).catch(()=>({ok:false,text:'PS5 nicht erreichbar. Läuft Fox C64 noch?'}));
+const api=(p,a={},o)=>fetch(p+'?'+new URLSearchParams({k:K,...a}),o).then(r=>r.json()).catch(()=>({ok:false,text:'PS5 nicht erreichbar. Läuft Fox Emulator noch?'}));
 function zeile(t,u,b,fn){const li=document.createElement('li'),d=document.createElement('div'),s=document.createElement('small');d.textContent=t;s.textContent=u;d.append(s);li.append(d);if(b){const x=document.createElement('button');x.textContent=b;x.onclick=fn;li.append(x)}li.s=s;return li}
 function sag(id,r){$(id).textContent=r.text;$(id).className=r.ok?'ok':'bad'}
 function zeigSpiele(){const w=$('such').value.toLowerCase(),l=S.filter(s=>s.name.toLowerCase().includes(w));$('sl').replaceChildren(...l.map(s=>{const li=zeile(s.name,s.ordner,'Starten',async()=>sag('ss',await api('/api/start',{pfad:s.pfad},{method:'POST'}))),k=document.createElement('div'),c=document.createElement('button');k.className='k';k.append(li.lastChild);c.textContent='Cover';c.onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='image/png,image/jpeg';i.onchange=async()=>{const f=i.files[0];if(f)sag('ss',await api('/api/datei',{name:f.type=='image/png'?'c.png':'c.jpg',zu:s.pfad},{method:'POST',body:f}))};i.click()};k.append(c);li.append(k);return li}));if(!S.length)$('sl').append(zeile('Noch keine Spiele','Schick oben dein erstes Spiel'))}

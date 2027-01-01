@@ -1,7 +1,7 @@
-// Startet Fox C64 aus dem Homebrew-Menue (websrv)
+// Startet Fox Emulator PS5 aus dem Homebrew-Menue (websrv)
 async function main() {
     return {
-        mainText: 'Fox C64 + PS1',
+        mainText: 'Fox Emulator PS5',
         secondaryText: 'C64 und PS1, Design by Mr.Fox',
         onclick: async () => ({
             path: window.workingDir + '/eboot.elf',

@@ -13,7 +13,7 @@ char basis[PFAD]; int sys;
 Spiel *spiele; int spiele_n; static int platz;
 
 void log_zeile(const char *fmt, ...) {
-  char p[PFAD + 32]; snprintf(p, sizeof p, "%s/fox-c64.log", basis);
+  char p[PFAD + 32]; snprintf(p, sizeof p, "%s/fox-emulator.log", basis);
   static bool neu = true;
   FILE *f = fopen(p, neu ? "w" : "a"); neu = false;
   va_list a; va_start(a, fmt);
