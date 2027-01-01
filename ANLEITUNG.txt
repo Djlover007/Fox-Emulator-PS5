@@ -1,4 +1,4 @@
-Fox Emulator PS5 2.4 - C64 und PS1 auf der PS5 (Jailbreak nötig). Design by Mr.Fox
+Fox Emulator PS5 2.5 - C64 und PS1 auf der PS5 (Jailbreak nötig). Design by Mr.Fox
 
 INSTALLIEREN
 1. Den ganzen Ordner "FoxEmulatorPS5" per FTP (z. B. mit Fox PS5) nach /data/homebrew/ kopieren.
@@ -31,3 +31,9 @@ WENN ETWAS NICHT GEHT: Die Datei /data/homebrew/FoxEmulatorPS5/fox-emulator.log 
 
 Lizenz: GPL 3, siehe LICENSE. Verwendet VICE, PCSX-ReARMed, SDL2, curl, OpenSSL, libarchive, cJSON, stb,
 QR-Code-generator und die Schrift Inter. Kaufspiele und ein BIOS von Sony sind nicht enthalten.
+
+Cheats für PS1 (Action Replay, GameShark)
+- Im Spiel das Menü öffnen, dann "Cheats". Unter "Fertige Cheats auswählen" dein Spiel und die richtige Region nehmen.
+- Eigene Codes: "Code eingeben" mit dem Controller oder am Handy beim Spiel auf "Codes" tippen.
+- Macht ein Code Ärger, schalte ihn aus und starte das Spiel neu.
+- Die Cheat-Sammlung stammt von libretro (libretro-database, Lizenz CC BY-SA 4.0) und wird aus dem Internet geladen.

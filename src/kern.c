@@ -130,7 +130,7 @@ bool kern_laden(int y, const char *pfad) {
 }
 void kern_controller(bool analog) { if (ks == PS1) for (int p = 0; p < 2; p++) K[PS1].set_controller_port_device(p, analog ? RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_ANALOG, 1) : RETRO_DEVICE_JOYPAD); }
 void kern_entladen(void) { if (geladen) K[ks].unload_game(); geladen = false; }
-void kern_frame(void) { K[ks].run(); if (frisch > 0) frisch--; else cheat_frame(); }
+void kern_frame(void) { K[ks].run(); if (frisch > 0) frisch--; else { cheat_frame(); codes_frame(); } }
 bool kern_warp(void) { return warp; }
 void kern_reset(void) { if (ks == C64) kern_option(C64, "vice_reset", "hard"); K[ks].reset(); }
 void kern_taste(bool u, unsigned k, uint32_t z, uint16_t m) { if (ks == C64 && taste_cb) taste_cb(u, k, z, m); }

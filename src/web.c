@@ -94,8 +94,12 @@ static void *bedienen(void *u) {
     char *j = cJSON_PrintUnformatted(o); cJSON_Delete(o); if (j) antwort(s, 200, "application/json; charset=utf-8", j, strlen(j)); free(j); }
   else if (post && !strcmp(ziel, "/api/datei")) { if (param(q, "name", w, sizeof w)) { char zu[PFAD], dm[8]; param(q, "zu", zu, sizeof zu); param(q, "demo", dm, sizeof dm); empfangen(s, w, *dm == '1', zu, rest, rn, lang); } else meldung(s, 400, false, "Name fehlt"); }
   else if (post && !strcmp(ziel, "/api/start")) { if (param(q, "pfad", w, sizeof w) && erlaubter_pfad(w)) { pthread_mutex_lock(&m); snprintf(wunsch, sizeof wunsch, "%s", w); pthread_mutex_unlock(&m); meldung(s, 200, true, "Startet auf der PS5"); } else meldung(s, 404, false, "Spiel nicht gefunden"); }
-  else if (post && !strcmp(ziel, "/api/quelle")) { char msg[300]; if (param(q, "url", w, sizeof w)) { bool ok = quelle_dazu(w, msg, sizeof msg); meldung(s, 200, ok, msg); } else meldung(s, 400, false, "Adresse fehlt"); }
+  else if (post && !strcmp(ziel, "/api/quelle")) { char msg[300]; if (param(q, "url", w, sizeof w)) { char y[8]; param(q, "system", y, sizeof y); bool ok = quelle_dazu(w, !strcmp(y, "ps1") ? PS1 : C64, msg, sizeof msg); meldung(s, 200, ok, msg); } else meldung(s, 400, false, "Adresse fehlt"); }
   else if (post && !strcmp(ziel, "/api/quelle-weg")) { param(q, "q", w, sizeof w); int t = -1; netz_sperren(); for (int i = 0; i < quellen_n; i++) if (!strcmp(quellen[i], w)) t = i; netz_freigeben(); if (t >= 0) quelle_weg(t); meldung(s, 200, t >= 0, t >= 0 ? "Quelle entfernt" : "Quelle nicht gefunden"); }
+  else if (post && !strcmp(ziel, "/api/code")) { char nm[200], c[PFAD], msg[300]; param(q, "name", nm, sizeof nm); // Action-Replay-Code zu einem PS1-Spiel
+    if (!param(q, "pfad", w, sizeof w) || !erlaubter_pfad(w) || bib_system_pfad(w) != PS1) meldung(s, 404, false, "Spiel nicht gefunden");
+    else if (lang <= 0 || lang > 20000) meldung(s, 413, false, "Der Code fehlt oder ist zu lang");
+    else { char *t = malloc(lang + 1); size_t k = rn > (size_t)lang ? (size_t)lang : rn; if (t) { memcpy(t, rest, k); while (k < (size_t)lang) { ssize_t r = recv(s, t + k, lang - k, 0); if (r <= 0) break; k += r; } t[k] = 0; stand_pfad(c, sizeof c, w, "codes"); bool ok = codes_dazu(c, nm, t, msg, sizeof msg); free(t); meldung(s, 200, ok, msg); } } }
   else meldung(s, 404, false, "Nicht gefunden");
 zu:
   shutdown(s, SHUT_RDWR); close(s); return NULL;

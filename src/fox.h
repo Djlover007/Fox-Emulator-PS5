@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stddef.h>
-#define FOX_VERSION "2.4"
+#define FOX_VERSION "2.5"
 #define APP_NAME "Fox Emulator PS5"
 #define PFAD 1024
 
@@ -79,7 +79,8 @@ void netz_status_weg(void);
 bool netz_cover(const Angebot *a, char *pfad, size_t n);
 #define QUELLEN_MAX 32
 extern char quellen[QUELLEN_MAX][400]; extern int quellen_n;
-bool quelle_dazu(const char *eingabe, char *meldung, size_t n);
+bool quelle_dazu(const char *eingabe, int system, char *meldung, size_t n);
+char *netz_codes(const char *name, char *f, size_t fn); // Cheat-Datei eines PS1-Spiels
 void quelle_weg(int i);
 
 // --- Handy-Verbindung (web.c) ---
@@ -88,6 +89,22 @@ bool web_adresse(char *out, size_t n);  // volle Adresse mit Schluessel
 bool web_spielwunsch(char *pfad, size_t n); // vom Handy: dieses Spiel starten
 bool web_neu(void);                  // es kam eine Datei an
 bool web_verbunden(void);
+
+// --- Action-Replay-Codes fuer PS1 (codes.c) ---
+#define CODES_MAX 60
+#define SAMMLUNG_MAX 4000
+typedef struct { uint32_t a; uint16_t w, frei; } CodeZeile;
+typedef struct { char name[120]; bool an; int n; CodeZeile *z; } Code;
+typedef struct { char name[120], *text; int nr; bool gut; } Angebotscode;
+extern Code codes[CODES_MAX]; extern int codes_n;
+void codes_laden(const char *datei);
+bool codes_dazu(const char *datei, const char *name, const char *text, char *msg, size_t n); // datei NULL: laufendes Spiel
+void codes_schalten(int i); void codes_weg(int i); int codes_finden(const char *text);
+void codes_frame(void);
+extern int fund[SAMMLUNG_MAX], fund_n; const char *sammlung_name(int i);
+void sammlung_suchen(const char *spiel, bool alle); void sammlung_holen(int i); void sammlung_zu(void);
+extern Angebotscode *acodes; extern int acodes_n; int sammlung_stand(char *fehler, size_t n); // 1 laedt, 2 fertig, 3 Fehler
+void stand_pfad(char *o, size_t n, const char *spiel, const char *end);
 
 // --- Cheats (cheat.c) ---
 #define CHEATS_MAX 24

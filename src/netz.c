@@ -100,9 +100,10 @@ static int katalog(Liste *l, const char *json, const char *quelle) {
 static void ohne_endung(char *s) { char *p = strrchr(s, '.'); if (p) *p = 0; for (p = s; *p; p++) if (*p == '_') *p = ' '; }
 
 // EXE und BIN sind meist Windows-Programme oder Teile einer CD, deshalb nur die eindeutigen PS1-Formate anbieten
-static bool anbieten(const char *n) { const char *e = strrchr(n, '.'); return bib_endung_ok(n) && strcasecmp(e, ".exe") && strcasecmp(e, ".bin") && strcasecmp(e, ".img"); }
+// EXE nur, wenn die Quelle ausdruecklich fuer PS1 eingetragen ist
+static bool anbieten(const char *n, int sy) { const char *e = strrchr(n, '.'); return bib_endung_ok(n) && (sy == PS1 || strcasecmp(e, ".exe")) && strcasecmp(e, ".bin") && strcasecmp(e, ".img"); }
 // github:besitzer/projekt - Spieldateien im Projekt und in der neuesten Veroeffentlichung
-static bool github(Liste *l, const char *repo, char *f, size_t fn) {
+static bool github(Liste *l, const char *repo, int sy, char *f, size_t fn) {
   char u[600], liz[80] = "Lizenz nicht angegeben", zweig[120] = "HEAD"; Puffer p; int vorher = l->n;
   snprintf(u, sizeof u, "https://api.github.com/repos/%s", repo); if (!holen(u, &p, 4 << 20, f, fn)) return false;
   cJSON *w = cJSON_Parse(p.d); free(p.d);
@@ -113,7 +114,7 @@ static bool github(Liste *l, const char *repo, char *f, size_t fn) {
   char egal[200];
   if (holen(u, &p, 8 << 20, egal, sizeof egal)) {
     w = cJSON_Parse(p.d); free(p.d); const cJSON *e; cJSON_ArrayForEach(e, cJSON_GetObjectItem(w, "assets")) {
-      const char *n = js(e, "name"), *du = js(e, "browser_download_url"); if (!anbieten(n) || !http(du)) continue;
+      const char *n = js(e, "name"), *du = js(e, "browser_download_url"); if (!anbieten(n, sy) || !http(du)) continue;
       Angebot *a = neu(l); if (!a) break; T(a->name, n); ohne_endung(a->name); T(a->datei, n); T(a->url, du); T(a->autor, autor); T(a->lizenz, liz);
       a->sys = bib_system(n) == PS1 ? PS1 : C64; a->demo = bib_klingt_nach_demo(n); snprintf(a->quelle, sizeof a->quelle, "GitHub: %.100s", repo); const cJSON *g = cJSON_GetObjectItem(e, "size"); a->groesse = g ? (long)g->valuedouble : 0; }
     cJSON_Delete(w);
@@ -121,17 +122,17 @@ static bool github(Liste *l, const char *repo, char *f, size_t fn) {
   snprintf(u, sizeof u, "https://api.github.com/repos/%s/git/trees/%s?recursive=1", repo, zweig);
   if (holen(u, &p, 32 << 20, f, fn)) {
     w = cJSON_Parse(p.d); free(p.d); const cJSON *e; cJSON_ArrayForEach(e, cJSON_GetObjectItem(w, "tree")) {
-      const char *n = js(e, "path"); char k[500]; if (strcmp(js(e, "type"), "blob") || !anbieten(n) || l->n - vorher > 500) continue;
+      const char *n = js(e, "path"); char k[500]; if (strcmp(js(e, "type"), "blob") || !anbieten(n, sy) || l->n - vorher > 500) continue;
       Angebot *a = neu(l); if (!a) break; T(a->name, basisname(n)); ohne_endung(a->name); T(a->datei, basisname(n)); pfad_kodieren(n, k, sizeof k);
       snprintf(a->url, sizeof a->url, "https://raw.githubusercontent.com/%s/%s/%s", repo, zweig, k); T(a->autor, autor); T(a->lizenz, liz); T(a->info, n);
       a->sys = bib_system(n) == PS1 ? PS1 : C64; a->demo = bib_klingt_nach_demo(n); snprintf(a->quelle, sizeof a->quelle, "GitHub: %.100s", repo); const cJSON *g = cJSON_GetObjectItem(e, "size"); a->groesse = g ? (long)g->valuedouble : 0; }
     cJSON_Delete(w);
   }
-  if (l->n == vorher) { snprintf(f, fn, "Keine C64-Dateien in diesem GitHub-Projekt"); return false; }
+  if (l->n == vorher) { snprintf(f, fn, "Keine C64- oder PS1-Spiele in diesem GitHub-Projekt"); return false; }
   return true;
 }
 // archive:kennung - nur Eintraege, die als frei lizenziert (Creative Commons / gemeinfrei) eingestellt sind
-static bool archiv(Liste *l, const char *id, char *f, size_t fn) {
+static bool archiv(Liste *l, const char *id, int sy, char *f, size_t fn) {
   char u[600], k[500]; Puffer p; int vorher = l->n;
   snprintf(u, sizeof u, "https://archive.org/metadata/%s", id); if (!holen(u, &p, 16 << 20, f, fn)) return false;
   cJSON *w = cJSON_Parse(p.d); free(p.d); const cJSON *md = cJSON_GetObjectItem(w, "metadata"), *e;
@@ -141,23 +142,30 @@ static bool archiv(Liste *l, const char *id, char *f, size_t fn) {
   if (t) { char b[40]; snprintf(b, sizeof b, "%s", t + 10); b[strcspn(b, "/")] = 0; for (char *c = b; *c; c++) if (*c >= 'a' && *c <= 'z') *c -= 32; snprintf(liz, sizeof liz, "CC %s", b); }
   else snprintf(liz, sizeof liz, "Gemeinfrei (CC0)");
   cJSON_ArrayForEach(e, cJSON_GetObjectItem(w, "files")) {
-    const char *n = js(e, "name"); if (!anbieten(n) || strstr(n, "_jp2.zip")) continue;
+    const char *n = js(e, "name"); if (!anbieten(n, sy) || strstr(n, "_jp2.zip")) continue;
     Angebot *a = neu(l); if (!a) break; T(a->name, js(md, "title")); if (!*a->name) T(a->name, n); T(a->autor, js(md, "creator")); T(a->lizenz, liz); T(a->info, n);
     snprintf(a->datei, sizeof a->datei, "%.100s - %.100s", id, basisname(n)); pfad_kodieren(n, k, sizeof k);
     snprintf(a->url, sizeof a->url, "https://archive.org/download/%s/%s", id, k); a->sys = bib_system(n) == PS1 ? PS1 : C64; snprintf(a->quelle, sizeof a->quelle, "Archive.org: %.100s", id); snprintf(a->bild, sizeof a->bild, "https://archive.org/services/img/%s", id); a->demo = bib_klingt_nach_demo(a->name);
     a->groesse = atol(js(e, "size")); }
   cJSON_Delete(w);
-  if (l->n == vorher) { snprintf(f, fn, "Keine C64-Dateien in diesem Eintrag"); return false; }
+  if (l->n == vorher) { snprintf(f, fn, "Keine C64- oder PS1-Spiele in diesem Eintrag"); return false; }
   return true;
 }
-static bool quelle_lesen(Liste *l, const char *q, char *f, size_t fn) {
-  if (!strncmp(q, "github:", 7)) return github(l, q + 7, f, fn);
-  if (!strncmp(q, "archive:", 8)) return archiv(l, q + 8, f, fn);
+static bool quelle_lesen2(Liste *l, const char *q, int sy, char *f, size_t fn) {
+  if (!strncmp(q, "github:", 7)) return github(l, q + 7, sy, f, fn);
+  if (!strncmp(q, "archive:", 8)) return archiv(l, q + 8, sy, f, fn);
   Puffer p; if (!holen(q, &p, 8 << 20, f, fn)) return false;
   char h[120]; snprintf(h, sizeof h, "%s", strstr(q, "://") + 3); h[strcspn(h, "/")] = 0;
   int k = katalog(l, p.d, h); free(p.d);
   if (!k) { snprintf(f, fn, "Dort liegt keine lesbare Spieleliste"); return false; }
   return true;
+}
+// "ps1 " vor der Quelle: gepackte Spiele von dort gehoeren in den PS1-Store
+static const char *ohne_ps1(const char *q) { return strncmp(q, "ps1 ", 4) ? q : q + 4; }
+static bool quelle_lesen(Liste *l, const char *q, char *f, size_t fn) {
+  const char *k = ohne_ps1(q); int sy = k != q ? PS1 : C64, von = l->n; bool ok = quelle_lesen2(l, k, sy, f, fn);
+  if (sy == PS1) for (int i = von; i < l->n; i++) if (bib_ist_archiv(l->a[i].datei)) l->a[i].sys = PS1;
+  return ok;
 }
 static void da_pruefen(Angebot *a) { char z[PFAD]; a->da = bib_fertig(a->datei, a->demo, z, sizeof z); }
 static void *laden_thread(void *u) {
@@ -286,11 +294,15 @@ static bool erkennen(const char *e, char *q, size_t n, char *msg, size_t mn) {
   if (http(s) && !strpbrk(s, " \"<>\n")) { snprintf(q, n, "%s", s); return true; }
   snprintf(msg, mn, "Bitte eine vollständige Adresse einfügen, die mit https:// beginnt"); return false;
 }
-bool quelle_dazu(const char *ein, char *msg, size_t n) {
-  char q[400]; if (!erkennen(ein, q, sizeof q, msg, n)) return false;
+char *netz_codes(const char *name, char *f, size_t fn) {
+  char k[700], u[1000]; pfad_kodieren(name, k, sizeof k); snprintf(u, sizeof u, "https://raw.githubusercontent.com/libretro/libretro-database/ebd053693daaf0b355afad39ef9a0d4d0c892f2f/cht/Sony%%20-%%20PlayStation/%s.cht", k);
+  Puffer p; return holen(u, &p, 8 << 20, f, fn) ? p.d : NULL;
+}
+bool quelle_dazu(const char *ein, int system, char *msg, size_t n) {
+  char q[400]; if (system == PS1) strcpy(q, "ps1 "); if (!erkennen(ein, system == PS1 ? q + 4 : q, sizeof q - 4, msg, n)) return false;
   Liste l = {0}; bool ok = quelle_lesen(&l, q, msg, n); int k = l.n; free(l.a); if (!ok) return false;
   netz_sperren();
-  for (int i = 0; i < quellen_n; i++) if (!strcmp(quellen[i], q)) { netz_freigeben(); snprintf(msg, n, "Diese Quelle ist schon eingetragen"); return false; }
+  for (int i = 0; i < quellen_n; i++) if (!strcmp(ohne_ps1(quellen[i]), ohne_ps1(q))) { bool gleich = !strcmp(quellen[i], q); if (!gleich) { T(quellen[i], q); quellen_sichern(); } netz_freigeben(); snprintf(msg, n, gleich ? "Diese Quelle ist schon eingetragen" : "Die Quelle gehört jetzt zu %s", system == PS1 ? "PS1" : "C64"); if (!gleich) netz_neu_laden(); return !gleich; }
   ok = quellen_n < QUELLEN_MAX; if (ok) { T(quellen[quellen_n], q); quellen_n++; quellen_sichern(); } netz_freigeben();
   if (!ok) { snprintf(msg, n, "Mehr als %d Quellen gehen nicht", QUELLEN_MAX); return false; }
   snprintf(msg, n, k == 1 ? "Quelle eingetragen: 1 Datei" : "Quelle eingetragen: %d Dateien", k); netz_neu_laden(); return true;
@@ -302,6 +314,6 @@ void quelle_weg(int i) {
 void netz_start(void) {
   curl_global_init(CURL_GLOBAL_DEFAULT); { char c[PFAD + 32]; snprintf(c, sizeof c, "%s/cover/geholt", basis); ordner_anlegen(c); }
   char p[PFAD + 32]; snprintf(p, sizeof p, "%s/quellen.txt", basis); char *d = datei_lesen(p, NULL), msg[100];
-  if (d) { for (char *s = strtok(d, "\r\n"); s && quellen_n < QUELLEN_MAX; s = strtok(NULL, "\r\n")) if (erkennen(s, quellen[quellen_n], 400, msg, sizeof msg)) quellen_n++; free(d); }
+  if (d) { for (char *s = strtok(d, "\r\n"); s && quellen_n < QUELLEN_MAX; s = strtok(NULL, "\r\n")) { bool p = ohne_ps1(s) != s; if (p) strcpy(quellen[quellen_n], "ps1 "); if (erkennen(ohne_ps1(s), quellen[quellen_n] + 4 * p, 396, msg, sizeof msg)) quellen_n++; } free(d); }
   netz_neu_laden();
 }

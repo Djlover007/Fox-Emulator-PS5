@@ -201,7 +201,7 @@ static void eingaben(void) {
 // ---------- Spiel ----------
 static char spiel_pfad[PFAD], spiel_name[200]; static char hinweis[300]; static Uint32 hinweis_bis; static bool sperre; // Tasten erst nach Loslassen ans Spiel geben
 static void melde(const char *t) { snprintf(hinweis, sizeof hinweis, "%s", t); hinweis_bis = SDL_GetTicks() + 3500; }
-static void stand_pfad(char *o, size_t n, const char *spiel, const char *end) {
+void stand_pfad(char *o, size_t n, const char *spiel, const char *end) {
   char b[200]; if (*spiel && bib_system_pfad(spiel) == PS1) { // CDs heissen oft gleich, deshalb mit Ordnername
     char d[PFAD]; snprintf(d, sizeof d, "%s", spiel); char *t = strrchr(d, '/'); *t = 0; const char *e = basisname(d); bool eigen = strcmp(e, "Spiele") && strcmp(e, "Demos") && strcasecmp(e, "ps1") && strcasecmp(e, "psx"); snprintf(b, sizeof b, "ps1/%.80s%s%.100s", eigen ? e : "", eigen ? " - " : "", t + 1); }
   else snprintf(b, sizeof b, "%.190s", *spiel ? basisname(spiel) : "BASIC");
@@ -216,7 +216,7 @@ static void spiel_starten(const char *pfad0, const char *name0, bool weiter) {
   int y = *pfad ? bib_system_pfad(pfad) : C64; if (y != sys) { sys = y; ein_sichern(); bib_einlesen(); }
   ein_anwenden(); if (!kern_laden(sys, *pfad ? pfad : NULL)) { melde(sys == PS1 ? "Diese CD konnte nicht geladen werden" : "Das Spiel konnte nicht geladen werden"); return; }
   if (sys == PS1) { kern_controller(ein.pad); char k[PFAD]; stand_pfad(k, sizeof k, pfad, "mcr"); kern_karte_laden(k); } if (strom) SDL_AudioStreamClear(strom);
-  snprintf(spiel_pfad, sizeof spiel_pfad, "%s", pfad); snprintf(spiel_name, sizeof spiel_name, "%s", name); modus = SPIEL; pause_offen = false; sperre = true; { char c[PFAD]; stand_pfad(c, sizeof c, spiel_pfad, "cheats"); cheat_laden(c); }
+  snprintf(spiel_pfad, sizeof spiel_pfad, "%s", pfad); snprintf(spiel_name, sizeof spiel_name, "%s", name); modus = SPIEL; pause_offen = false; sperre = true; { char c[PFAD]; stand_pfad(c, sizeof c, spiel_pfad, "cheats"); cheat_laden(c); stand_pfad(c, sizeof c, spiel_pfad, "codes"); codes_laden(sys == PS1 ? c : ""); }
   if (weiter) { char p[PFAD]; stand_pfad(p, sizeof p, spiel_pfad, "auto"); ton_stumm = true; if (!kern_wiederherstellen(p)) melde("Der alte Spielstand passt nicht, das Spiel startet neu"); ton_stumm = false; }
 }
 static void karte_sichern(bool immer) { if (sys != PS1) return; char k[PFAD]; stand_pfad(k, sizeof k, spiel_pfad, "mcr"); kern_karte_sichern(k, immer); }
@@ -249,30 +249,58 @@ static int disks[400], disks_n;
 static void disks_suchen(void) { disks_n = 0; if (kern_cds() > 1) { for (int i = 0; i < kern_cds() && i < 20; i++) disks[disks_n++] = CD_KERN + i; return; } for (int p = 0; p < 2; p++) for (int i = 0; i < spiele_n && disks_n < 400; i++) if (!strcmp(spiele[i].art, sys == PS1 ? "CD" : "Diskette") && strcmp(spiele[i].endung, "M3U")) { bool nah = !strncasecmp(spiele[i].name, spiel_name, 5); if (nah == !p) disks[disks_n++] = i; } }
 // ---------- Cheat-Menue ----------
 static bool cheat_offen; static int cw, c_wert = 3, c_treffer = -1, c_adr = 53280, c_poke, c_stelle; static char c_text[200];
+// Fertige Codes: erst die Spielfassung waehlen, dann die Cheats
+static bool sm_offen, sm_alle, sm_codes; static int sm_w, sm_spiel; static char c_hex[13] = "800000000000";
+static void sammlung_menue(void) {
+  int x = 330, w = 1260, y0 = 90; char f[300]; int st = sm_codes ? sammlung_stand(f, sizeof f) : 0, n = !sm_codes ? fund_n : st == 2 ? acodes_n : 0; if (sm_w >= n) sm_w = n ? n - 1 : 0;
+  rund(x, y0, w, 890, 28, 0xFF15152B, 250); text(x + 44, y0 + 62, sm_codes ? sammlung_name(sm_spiel) : "Welche Fassung spielst du?", 34, 1, C_TEXT, w - 260); char z[200];
+  if (n) { snprintf(z, sizeof z, "%d von %d", sm_w + 1, n); text(x + w - 44 - breite(z, 25, 0), y0 + 60, z, 25, 0, C_MATT, 0); }
+  text(x + 44, y0 + 106, sm_codes ? "Nimm nur, was du brauchst. Zu viele Cheats auf einmal können ein Spiel abstürzen lassen." : sm_alle ? "Alle Spiele der Sammlung. Mit L2 und R2 springst du zum nächsten Buchstaben." : "Die Region muss zu deinem Spiel passen, bei deutschen Spielen meist Europe oder Germany.", 24, 0, C_MATT, w - 88);
+  if (st == 1) text(x + 46, y0 + 190, "Codes werden geladen …", 28, 0, C_TEXT, 0); if (st == 3) absatz(x + 46, y0 + 190, w - 92, f, 28, C_ROT); if (!sm_codes && !n) text(x + 46, y0 + 190, "Dazu habe ich nichts gefunden", 28, 0, C_TEXT, 0);
+  int von = sm_w > 5 ? sm_w - 5 : 0; if (von > n - 11) von = n > 11 ? n - 11 : 0;
+  for (int i = von; i < n && i < von + 11; i++) { int y = y0 + 132 + (i - von) * 66; bool an = i == sm_w; if (an) rund(x + 24, y, w - 48, 58, 14, C_ORANGE, 255); uint32_t c = an ? C_DUNKEL : C_TEXT; text(x + 46, y + 39, sm_codes ? acodes[i].name : sammlung_name(fund[i]), 27, an, c, w - 200);
+    if (sm_codes) { int k = codes_finden(acodes[i].text); bool ein = k >= 0 && codes[k].an; const char *q = ein ? "An" : "Aus"; text(x + w - 60 - breite(q, 26, 1), y + 39, q, 26, 1, an ? C_DUNKEL : ein ? C_GUT : C_MATT, 0); } }
+  if (sm_codes) hilfe((const char *const[]){"x", "An/Aus", "L1", "", "R1", "Weiter blättern", "o", "Zurück", "OPTIONS", "Weiterspielen", NULL}); else hilfe((const char *const[]){"x", "Auswählen", "d", sm_alle ? "Nur passende" : "Alle Spiele", "L1", "", "R1", "Weiter blättern", "o", "Zurück", NULL});
+  if (DR(MENUETASTE)) { sammlung_zu(); sm_offen = pause_offen = cheat_offen = false; sperre = true; return; }
+  if (DR(KREIS)) { if (sm_codes) { sammlung_zu(); sm_codes = false; for (sm_w = 0; sm_w < fund_n - 1 && fund[sm_w] != sm_spiel;) sm_w++; } else sm_offen = false; return; }
+  if (!sm_codes && DR(DREIECK)) { sm_alle = !sm_alle; sammlung_suchen(spiel_name, sm_alle); sm_w = 0; return; } if (!n) return;
+  if (DR(HOCH)) sm_w = (sm_w + n - 1) % n; if (DR(RUNTER)) sm_w = (sm_w + 1) % n; if (DR(J(L))) sm_w = sm_w > 10 ? sm_w - 11 : 0; if (DR(J(R))) sm_w = sm_w + 11 < n ? sm_w + 11 : n - 1;
+  #define BST(i) (sammlung_name(fund[i])[0] | 32)
+  if (!sm_codes && DR(J(R2))) { int b = BST(sm_w); while (sm_w < n - 1 && BST(sm_w) == b) sm_w++; } if (!sm_codes && DR(J(L2))) { while (sm_w && BST(sm_w - 1) == BST(sm_w)) sm_w--; if (sm_w) sm_w--; while (sm_w && BST(sm_w - 1) == BST(sm_w)) sm_w--; }
+  if (!DR(KREUZ)) return;
+  if (!sm_codes) { sm_spiel = fund[sm_w]; sm_codes = true; sm_w = 0; sammlung_holen(sm_spiel); return; }
+  int k = codes_finden(acodes[sm_w].text); if (k >= 0) codes_schalten(k); else { char msg[200]; if (!codes_dazu(NULL, acodes[sm_w].name, acodes[sm_w].text, msg, sizeof msg)) melde(msg); }
+}
 static void cheat_menue(void) {
-  enum { Z_WERT, Z_WENIGER, Z_MEHR, Z_GLEICH, Z_NEU, Z_POKE, Z_LISTE }; 
+  enum { Z_DB, Z_WERT, Z_WENIGER, Z_MEHR, Z_GLEICH, Z_NEU, Z_POKE, Z_LISTE }; if (sm_offen) { sammlung_menue(); return; } if (sys == C64 && cw == Z_DB) cw = Z_WERT;
   int x = 330, w = 1260, y0 = 90; uint32_t t[6]; if (!cheat_schritte()) c_treffer = -1; int tn = c_treffer >= 0 ? cheat_treffer(t, 6) : 0, tz = tn > 0 && tn <= 6 ? tn : 0; uint32_t ram; uint8_t *m = kern_speicher(&ram); bool poke = sys == C64;
   rund(x, y0, w, 890, 28, 0xFF15152B, 250); text(x + 44, y0 + 62, "Cheats", 38, 1, C_TEXT, 0); text(x + 200, y0 + 60, spiel_name, 28, 0, C_MATT, w - 260);
-  const char *const N[] = {"Ich habe gerade genau", "Der Wert ist weniger geworden", "Der Wert ist mehr geworden", "Der Wert ist gleich geblieben", "Neue Suche beginnen", poke ? "POKE eingeben" : ""};
-  int lw = 600, zeilen = Z_LISTE + tz + cheats_n; if (cw >= zeilen) cw = zeilen - 1;
-  for (int i = 0; i < Z_LISTE; i++) { int y = y0 + 96 + i * 70; bool an = i == cw; if (an) rund(x + 24, y, lw, 60, 14, C_ORANGE, 255); uint32_t c = an ? C_DUNKEL : (i == 1 || i == 2 || i == 3) && !cheat_schritte() ? 0xFF6A6A88 : C_TEXT; text(x + 46, y + 40, N[i], 27, an, c, 0); char r[60] = "";
-    if (i == Z_WERT) snprintf(r, sizeof r, "‹ %d ›", c_wert); if (i == Z_POKE && !poke) continue; if (i == Z_POKE) snprintf(r, sizeof r, "%05d , %03d", c_adr, c_poke); if (*r) { int bx = x + lw - breite(r, 27, 1); text(bx, y + 40, r, 27, 1, c, 0);
-      if (i == Z_POKE && an) { char v[12]; snprintf(v, sizeof v, "%.*s", c_stelle < 5 ? c_stelle : c_stelle + 3, r); char z[2] = {r[c_stelle < 5 ? c_stelle : c_stelle + 3], 0}; kasten(bx + breite(v, 27, 1), y + 47, breite(z, 27, 1), 4, C_DUNKEL, 255); } } }
+  const char *const N[] = {"Fertige Cheats auswählen", "Ich habe gerade genau", "Der Wert ist weniger geworden", "Der Wert ist mehr geworden", "Der Wert ist gleich geblieben", "Neue Suche beginnen", poke ? "POKE eingeben" : "Code eingeben"};
+  int lw = 600, zeilen = Z_LISTE + tz + codes_n + cheats_n; if (cw >= zeilen) cw = zeilen - 1;
+  for (int i = poke; i < Z_LISTE; i++) { int y = y0 + 92 + (i - poke) * 62; bool an = i == cw; if (an) rund(x + 24, y, lw, 60, 14, C_ORANGE, 255); uint32_t c = an ? C_DUNKEL : (i == Z_WENIGER || i == Z_MEHR || i == Z_GLEICH) && !cheat_schritte() ? 0xFF6A6A88 : C_TEXT; text(x + 46, y + 40, N[i], 27, an, c, 0); char r[60] = "";
+    if (i == Z_WERT) snprintf(r, sizeof r, "‹ %d ›", c_wert); if (i == Z_POKE && poke) snprintf(r, sizeof r, "%05d , %03d", c_adr, c_poke); if (i == Z_POKE && !poke) snprintf(r, sizeof r, "%.8s %s", c_hex, c_hex + 8); if (*r) { int bx = x + lw - breite(r, 27, 1); text(bx, y + 40, r, 27, 1, c, 0);
+      if (i == Z_POKE && an) { int st = poke ? c_stelle < 5 ? c_stelle : c_stelle + 3 : c_stelle < 8 ? c_stelle : c_stelle + 1; char v[20]; snprintf(v, sizeof v, "%.*s", st, r); char z[2] = {r[st], 0}; kasten(bx + breite(v, 27, 1), y + 47, breite(z, 27, 1), 4, C_DUNKEL, 255); } } }
   int rx = x + lw + 60, rw = w - lw - 84, y = y0 + 96; 
-  if (c_treffer < 0) y = absatz(rx, y + 30, rw, "So geht es: Stell links ein, wie viele Leben du gerade hast, und drück Kreuz. Spiel weiter, bis sich die Zahl ändert. Dann komm zurück und gib die neue Zahl ein. Nach zwei, drei Runden bleibt die richtige Stelle übrig.\n \nBei Balken ohne Zahl zuerst „Neue Suche“, danach „weniger“ oder „mehr“.", 26, C_MATT);
+  if (cw == Z_DB) y = absatz(rx, y + 30, rw, "Für viele PS1-Spiele gibt es fertige Codes wie beim Action Replay: unendlich Leben, Geld, Energie und mehr. Such dein Spiel aus der Liste aus und schalte ein, was du willst.", 26, C_MATT);
+  else if (cw == Z_POKE && !poke) y = absatz(rx, y + 30, rw, "Code vom Action Replay oder GameShark eintippen. Links und rechts wählt die Stelle, L1 und R1 ändern sie.\n \nLange Codes gehen leichter am Handy: beim Spiel auf „Codes“ tippen.", 26, C_MATT);
+  else if (c_treffer < 0) y = absatz(rx, y + 30, rw, "Selbst suchen: Stell links ein, wie viele Leben du gerade hast, und drück Kreuz. Spiel weiter, bis sich die Zahl ändert. Dann komm zurück und gib die neue Zahl ein. Nach zwei, drei Runden bleibt die richtige Stelle übrig.\n \nBei Balken ohne Zahl zuerst „Neue Suche“, danach „weniger“ oder „mehr“.", 26, C_MATT);
   else { char z[80]; snprintf(z, sizeof z, c_treffer == 1 ? "1 Treffer" : "%d Treffer", c_treffer); text(rx, y + 30, z, 32, 1, tz ? C_GUT : C_TEXT, 0); y = absatz(rx, y + 74, rw, *c_text ? c_text : tz > 1 ? "Geh auf einen Treffer: Quadrat hält alle fest, Kreuz nur diesen." : tz ? "Geh auf den Treffer und halte ihn mit Kreuz fest." : c_treffer ? "Noch zu viele. Spiel weiter, bis sich der Wert ändert, und such dann noch mal." : "Nichts gefunden. Fang mit „Neue Suche“ noch mal an.", 25, C_MATT); }
-  bool wo; int ly = y0 + 530; kasten(x + 24, ly - 8, w - 48, 2, C_KARTE2, 255); int ln = tz + cheats_n, lv = cw - Z_LISTE > 3 ? cw - Z_LISTE - 3 : 0;
+  bool wo; int ly = y0 + 530; kasten(x + 24, ly - 8, w - 48, 2, C_KARTE2, 255); int ln = tz + codes_n + cheats_n, lv = cw - Z_LISTE > 3 ? cw - Z_LISTE - 3 : 0;
   if (!ln) text(x + 46, ly + 44, "Hier erscheinen Treffer und festgehaltene Werte", 26, 0, C_MATT, 0);
   for (int i = lv; i < ln && i < lv + 5; i++) { int yy = ly + 6 + (i - lv) * 66; bool an = cw == Z_LISTE + i; char z[120]; if (an) rund(x + 24, yy, w - 48, 58, 14, C_ORANGE, 255); uint32_t c = an ? C_DUNKEL : C_TEXT;
     if (i < tz) { snprintf(z, sizeof z, "Treffer: Speicherstelle %u, steht auf %u", t[i], cheat_lesen(t[i], &wo)); text(x + 46, yy + 39, z, 27, an, c, 0); z[0] = 0; snprintf(z, sizeof z, "Festhalten"); text(x + w - 60 - breite(z, 26, 1), yy + 39, z, 26, 1, an ? C_DUNKEL : C_ORANGE, 0); }
-    else { Cheat *k = &cheats[i - tz]; snprintf(z, sizeof z, "Festgehalten: %u bleibt auf ‹ %u ›", k->adr, k->wert); text(x + 46, yy + 39, z, 27, an, c, 0); const char *q = k->an ? "An" : "Aus"; text(x + w - 60 - breite(q, 26, 1), yy + 39, q, 26, 1, an ? C_DUNKEL : k->an ? C_GUT : C_MATT, 0); } }
-  bool liste = cw >= Z_LISTE + tz; if (liste) hilfe((const char *const[]){"x", "An/Aus", "L1", "", "R1", "Wert ändern", "q", "Löschen", "o", "Zurück", NULL}); else if (cw == Z_POKE) hilfe((const char *const[]){"x", "Übernehmen", "L1", "", "R1", "Ziffer ändern", "o", "Zurück", NULL}); else if (cw >= Z_LISTE) hilfe((const char *const[]){"q", "Alle Treffer festhalten", "x", "Nur diesen", "o", "Zurück", "OPTIONS", "Weiterspielen", NULL}); else hilfe((const char *const[]){"x", "Suchen", "L1", "", "R1", sys == PS1 ? "10er, mit R2 1000er" : "10er-Schritte", "o", "Zurück", NULL});
+    else if (i < tz + codes_n) { Code *k = &codes[i - tz]; text(x + 46, yy + 39, k->name, 27, an, c, w - 220); const char *q = k->an ? "An" : "Aus"; text(x + w - 60 - breite(q, 26, 1), yy + 39, q, 26, 1, an ? C_DUNKEL : k->an ? C_GUT : C_MATT, 0); }
+    else { Cheat *k = &cheats[i - tz - codes_n]; snprintf(z, sizeof z, "Festgehalten: %u bleibt auf ‹ %u ›", k->adr, k->wert); text(x + 46, yy + 39, z, 27, an, c, 0); const char *q = k->an ? "An" : "Aus"; text(x + w - 60 - breite(q, 26, 1), yy + 39, q, 26, 1, an ? C_DUNKEL : k->an ? C_GUT : C_MATT, 0); } }
+  bool code = cw >= Z_LISTE + tz && cw < Z_LISTE + tz + codes_n, liste = cw >= Z_LISTE + tz && !code; if (code) hilfe((const char *const[]){"x", "An/Aus", "q", "Löschen", "o", "Zurück", NULL}); else if (cw == Z_DB) hilfe((const char *const[]){"x", "Öffnen", "o", "Zurück", "OPTIONS", "Weiterspielen", NULL}); else if (liste) hilfe((const char *const[]){"x", "An/Aus", "L1", "", "R1", "Wert ändern", "q", "Löschen", "o", "Zurück", NULL}); else if (cw == Z_POKE) hilfe((const char *const[]){"x", "Übernehmen", "L1", "", "R1", "Ziffer ändern", "o", "Zurück", NULL}); else if (cw >= Z_LISTE) hilfe((const char *const[]){"q", "Alle Treffer festhalten", "x", "Nur diesen", "o", "Zurück", "OPTIONS", "Weiterspielen", NULL}); else hilfe((const char *const[]){"x", "Suchen", "L1", "", "R1", sys == PS1 ? "10er, mit R2 1000er" : "10er-Schritte", "o", "Zurück", NULL});
   if (DR(MENUETASTE)) { pause_offen = cheat_offen = false; sperre = true; return; } if (DR(KREIS)) { cheat_offen = false; return; }
-  if (DR(HOCH)) cw = (cw + zeilen - 1) % zeilen; if (DR(RUNTER)) cw = (cw + 1) % zeilen; if (!poke && cw == Z_POKE) cw = DR(HOCH) ? Z_NEU : zeilen > Z_LISTE ? Z_LISTE : 0; if (DR(HOCH | RUNTER)) return;
+  if (DR(HOCH)) cw = (cw + zeilen - 1) % zeilen; if (DR(RUNTER)) cw = (cw + 1) % zeilen; if (poke && cw == Z_DB) cw = DR(HOCH) ? zeilen - 1 : Z_WERT; if (DR(HOCH | RUNTER)) return;
   int d = (DR(RECHTS) ? 1 : 0) - (DR(LINKS) ? 1 : 0), d10 = (DR(J(R)) ? 1 : 0) - (DR(J(L)) ? 1 : 0);
   if (cw == Z_WERT) { int gr = roh[0] & J(R2) || roh[0] & J(L2) ? 1000 : 10; c_wert += d + d10 * gr; int max = sys == PS1 ? 65535 : 255; if (c_wert < 0) c_wert = 0; if (c_wert > max) c_wert = max; }
+  if (cw == Z_POKE && !poke) { c_stelle = (c_stelle + d + 12) % 12; if (d10) { static const char X[] = "0123456789ABCDEF"; int k = (int)(strchr(X, c_hex[c_stelle]) - X); c_hex[c_stelle] = X[(k + d10 + 16) & 15]; } if (DR(KREUZ)) { char t[20], n[60], msg[200]; snprintf(t, sizeof t, "%.8s %s", c_hex, c_hex + 8); snprintf(n, sizeof n, "Eigener Code %s", t); codes_dazu(NULL, n, t, msg, sizeof msg); melde(msg); } return; }
+  if (cw == Z_DB) { if (DR(KREUZ)) { sm_offen = true; sm_alle = false; sm_codes = false; sm_w = 0; sammlung_suchen(spiel_name, false); if (!fund_n) { char o[PFAD]; snprintf(o, sizeof o, "%s", spiel_pfad); char *e = strrchr(o, '/'); if (e) { *e = 0; sammlung_suchen(basisname(o), false); } } if (!fund_n) { sm_alle = true; sammlung_suchen("", true); } } return; }
   if (cw == Z_POKE) { c_stelle = (c_stelle + d + 8) % 8; static const int P[] = {10000, 1000, 100, 10, 1, 100, 10, 1}; int *v = c_stelle < 5 ? &c_adr : &c_poke, max = c_stelle < 5 ? 65535 : 255, neu = *v + d10 * P[c_stelle]; if (neu >= (c_stelle < 5 ? 2 : 0) && neu <= max) *v = neu; }
-  if (liste) { Cheat *k = &cheats[cw - Z_LISTE - tz]; if (d || d10) { k->wert = (uint16_t)((k->wert + d + d10 * 10) & (k->wort ? 65535 : 255)); cheat_sichern(); } if (DR(QUADRAT)) { cheat_weg(cw - Z_LISTE - tz); return; } if (DR(KREUZ)) { k->an = !k->an; cheat_sichern(); } return; }
+  if (code) { if (DR(KREUZ)) codes_schalten(cw - Z_LISTE - tz); else if (DR(QUADRAT)) codes_weg(cw - Z_LISTE - tz); return; }
+  if (liste) { Cheat *k = &cheats[cw - Z_LISTE - tz - codes_n]; if (d || d10) { k->wert = (uint16_t)((k->wert + d + d10 * 10) & (k->wort ? 65535 : 255)); cheat_sichern(); } if (DR(QUADRAT)) { cheat_weg(cw - Z_LISTE - tz - codes_n); return; } if (DR(KREUZ)) { k->an = !k->an; cheat_sichern(); } return; }
   if (cw >= Z_LISTE && DR(QUADRAT) && m) { for (int i = 0; i < tz; i++) { uint16_t v = cheat_lesen(t[i], &wo); cheat_dazu(t[i], v, wo); } melde("Alle Treffer festgehalten"); return; }
   if (!DR(KREUZ)) return; c_text[0] = 0;
   if (cw == Z_WERT) { c_treffer = cheat_suche_wert(c_wert); } else if (cw >= Z_WENIGER && cw <= Z_GLEICH) { if (!cheat_schritte()) snprintf(c_text, sizeof c_text, "Erst „Neue Suche beginnen“ wählen"); else c_treffer = cheat_suche_vergleich(cw == Z_WENIGER ? -1 : cw == Z_MEHR ? 1 : 0); }
@@ -293,7 +321,7 @@ static void pause_menue(void) {
     else if (DR(KREUZ) && disks_n) { Spiel *s = &spiele[disks[disk_wahl]]; char t[260]; snprintf(t, sizeof t, kern_disk_wechseln(s->pfad) ? "Eingelegt: %s" : "Ging nicht: %s", s->name); melde(t); disk_wahl = -1; pause_offen = false; sperre = true; }
     return; }
   for (int i = 0; i < PAUSE_N; i++) { int y = y0 + 100 + i * 66; bool an = i == pm; if (an) rund(x + 24, y, w - 48, 58, 14, C_ORANGE, 255); uint32_t c = an ? C_DUNKEL : C_TEXT; text(x + 48, y + 39, pause_name(i), 28, an, c, 0);
-    char r[60] = ""; if (i == 1 || i == 2) snprintf(r, sizeof r, "‹ Platz %d ›", pm_slot); if (i == 3) { int k = 0; for (int c = 0; c < cheats_n; c++) k += cheats[c].an; if (k) snprintf(r, sizeof r, "%d an", k); } if (i == 5 && sys == C64) snprintf(r, sizeof r, "‹ %s ›", W_PORT[ein.port]); if (i == 6) snprintf(r, sizeof r, "‹ %s ›", W_FORMAT[ein.format]); if (i == 7) snprintf(r, sizeof r, "‹ %s ›", W_AN[ein.scan]);
+    char r[60] = ""; if (i == 1 || i == 2) snprintf(r, sizeof r, "‹ Platz %d ›", pm_slot); if (i == 3) { int k = 0; for (int c = 0; c < cheats_n; c++) k += cheats[c].an; for (int c = 0; c < codes_n; c++) k += codes[c].an; if (k) snprintf(r, sizeof r, "%d an", k); } if (i == 5 && sys == C64) snprintf(r, sizeof r, "‹ %s ›", W_PORT[ein.port]); if (i == 6) snprintf(r, sizeof r, "‹ %s ›", W_FORMAT[ein.format]); if (i == 7) snprintf(r, sizeof r, "‹ %s ›", W_AN[ein.scan]);
     if (*r) text(x + w - 48 - breite(r, 26, 0), y + 38, r, 26, 0, an ? C_DUNKEL : C_MATT, 0); }
   hilfe((const char *const[]){"x", "Auswählen", "o", "Weiterspielen", NULL});
   if (DR(HOCH)) pm = (pm + PAUSE_N - 1) % PAUSE_N; if (DR(RUNTER)) pm = (pm + 1) % PAUSE_N;
@@ -307,7 +335,7 @@ static void pause_menue(void) {
   switch (pm) {
   case 1: snprintf(t, sizeof t, kern_speichern(p) ? "Gespeichert auf Platz %d" : "Speichern auf Platz %d ging nicht", pm_slot); melde(t); break;
   case 2: if (!datei_da(p)) { snprintf(t, sizeof t, "Platz %d ist noch leer", pm_slot); melde(t); return; } melde(kern_wiederherstellen(p) ? "Spielstand geladen" : "Der Spielstand passt nicht"); break;
-  case 3: cheat_offen = true; cw = 0; return;
+  case 3: cheat_offen = true; sm_offen = false; cw = 0; return;
   case 4: disks_suchen(); disk_wahl = 0; return;
   case 8: kern_reset(); break;
   case 9: { char a[PFAD], n[200]; strcpy(a, spiel_pfad); strcpy(n, spiel_name); spiel_starten(a, n, false); break; }
