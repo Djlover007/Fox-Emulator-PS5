@@ -1,0 +1,235 @@
+{
+ "spiele": [
+  {
+   "name": "8 Bit Island",
+   "autor": "gpowerf",
+   "lizenz": "MIT",
+   "info": "Abenteuer auf einer Insel",
+   "url": "https://raw.githubusercontent.com/gpowerf/8bitisland/f3d91c3357084a892569808a384567a0cb2b1641/eadventure.prg",
+   "datei": "8 Bit Island.prg",
+   "groesse": 32525,
+   "sha256": "b0f6d28ba606623a8ec6b581bdb3d8a29c32f205ca09ee1cb63e26c4d9a8116c",
+   "art": "spiel"
+  },
+  {
+   "name": "Asteroid",
+   "autor": "William A. Roberts",
+   "lizenz": "CC0",
+   "info": "Bergbau-Kolonie leiten (BASIC) (Archive.org)",
+   "url": "https://archive.org/download/asteroid.c64/game.prg",
+   "datei": "Asteroid.prg",
+   "groesse": 4064,
+   "art": "spiel",
+   "bild": "https://archive.org/services/img/asteroid.c64"
+  },
+  {
+   "name": "Bright Pixel Card",
+   "autor": "Bright Pixel",
+   "lizenz": "MIT",
+   "info": "Weihnachtskarte mit Musik",
+   "url": "https://raw.githubusercontent.com/celso/c64/04650c314c798a8a70b8bcbdba55b3cfbe20b650/card.prg",
+   "datei": "Bright Pixel Card.prg",
+   "groesse": 31529,
+   "sha256": "8fc1b851dd5881660cfcbafd68097014e1586e5aa5e0c59f3fdae2a322095300",
+   "art": "demo"
+  },
+  {
+   "name": "Bubble Escape",
+   "autor": "Chris Pressey",
+   "lizenz": "BSD",
+   "info": "Labyrinth-Minispiel",
+   "url": "https://raw.githubusercontent.com/catseye/Bubble-Escape/c0fb9ccb33fd119fd084e76995ede9a4234caaea/disk/bubble%20escape.d64",
+   "datei": "Bubble Escape.d64",
+   "groesse": 174848,
+   "sha256": "9b314ea24b1abda19c2fbc9090c5d8f558331e2c25db1a4b6af9618510293c70",
+   "art": "spiel"
+  },
+  {
+   "name": "C64 Chess",
+   "autor": "Barry Walker",
+   "lizenz": "Frei verwendbar",
+   "info": "Schach gegen den Computer",
+   "url": "https://github.com/barryw/chess/releases/download/0.7.1/main.prg",
+   "datei": "C64 Chess.prg",
+   "groesse": 46469,
+   "sha256": "987831b14e93138f4486b8f284388e3292ee3d901829f5dff3165396307169af",
+   "art": "spiel"
+  },
+  {
+   "name": "Christmas",
+   "autor": "C64AIToolChain",
+   "lizenz": "MIT",
+   "info": "Weihnachts-Demo mit Baum und Lauftext",
+   "url": "https://raw.githubusercontent.com/dexmac221/C64AIToolChain/bdd90311463984c2ae9e37af3f2c1add7cefaacc/christmas/xmas_en.d64",
+   "datei": "Christmas.d64",
+   "groesse": 174848,
+   "sha256": "10ac78f6b455e11e98b8fbda1150afb73e859fbb337a9b40aa58b7723e6031ee",
+   "art": "demo"
+  },
+  {
+   "name": "Connect 4",
+   "autor": "Keith Pomakis",
+   "lizenz": "CC BY-ND",
+   "info": "Vier gewinnt, drei Spielstärken (Archive.org)",
+   "url": "https://archive.org/download/connect4-2021/connect4-2021.d64",
+   "datei": "Connect 4.d64",
+   "groesse": 174848,
+   "art": "spiel",
+   "bild": "https://archive.org/services/img/connect4-2021"
+  },
+  {
+   "name": "Deep Signal",
+   "autor": "C64AIToolChain",
+   "lizenz": "MIT",
+   "info": "Action-Abenteuer in einer Unterwasserstation",
+   "url": "https://raw.githubusercontent.com/dexmac221/C64AIToolChain/bdd90311463984c2ae9e37af3f2c1add7cefaacc/deep_signal/deep_signal.prg",
+   "datei": "Deep Signal.prg",
+   "groesse": 51033,
+   "sha256": "505395ea955dc62ff12ec708dcbcf597a0da057a2c6fc8c48d39504dbdb68657",
+   "art": "spiel"
+  },
+  {
+   "name": "Dreadcastle",
+   "autor": "Eric A. Norton",
+   "lizenz": "MIT",
+   "info": "Vampir-Abenteuer",
+   "url": "https://raw.githubusercontent.com/codeEbooks/Dreadcastle_C64/fba4346643752a136d743685c732cd5d92b86d21/releases/dreadcastle-1.2.d64",
+   "datei": "Dreadcastle.d64",
+   "groesse": 174848,
+   "sha256": "7bde3bd0a19724bebd0c9c70b2b65041833648e34c4cbbde4c10e4605080886d",
+   "art": "spiel"
+  },
+  {
+   "name": "Fire",
+   "autor": "C64AIToolChain",
+   "lizenz": "MIT",
+   "info": "Flammen-Effekt",
+   "url": "https://raw.githubusercontent.com/dexmac221/C64AIToolChain/bdd90311463984c2ae9e37af3f2c1add7cefaacc/fire/fire.prg",
+   "datei": "Fire.prg",
+   "groesse": 1978,
+   "sha256": "13faf3c1a1d754637635049f65519a02913a9bf5930e59d0faa9a795b9cd97a5",
+   "art": "demo"
+  },
+  {
+   "name": "Fulgor",
+   "autor": "C64AIToolChain",
+   "lizenz": "MIT",
+   "info": "Bildschirm-Demo mit Scrolling in acht Richtungen",
+   "url": "https://raw.githubusercontent.com/dexmac221/C64AIToolChain/bdd90311463984c2ae9e37af3f2c1add7cefaacc/fulgor/fulgor.d64",
+   "datei": "Fulgor.d64",
+   "groesse": 174848,
+   "sha256": "e039731dc440587cb05b8cabc45952e6b4ff0a4dd08ac6bf836da3169e06ca6c",
+   "art": "demo"
+  },
+  {
+   "name": "Gladsheim",
+   "autor": "Troy D. Taylor",
+   "lizenz": "MIT",
+   "info": "Rollenspiel mit Weltkarte und 3D-Verliesen",
+   "url": "https://raw.githubusercontent.com/troydtaylor/gladsheim/4c1d4be2e8b7f305f94afe5492078186f249605a/dist/gladsheim.d64",
+   "datei": "Gladsheim.d64",
+   "groesse": 174848,
+   "sha256": "dcabac1ec388ae7b54713520926e700bfb51479b2d7457c66723008ced89bee2",
+   "art": "spiel"
+  },
+  {
+   "name": "Ion Rift",
+   "autor": "C64AIToolChain",
+   "lizenz": "MIT",
+   "info": "Weltraum-Ballerspiel mit weichem Scrolling",
+   "url": "https://raw.githubusercontent.com/dexmac221/C64AIToolChain/bdd90311463984c2ae9e37af3f2c1add7cefaacc/ionrift/ionrift.prg",
+   "datei": "Ion Rift.prg",
+   "groesse": 32082,
+   "sha256": "2c2ea4c2810b4547093f7cf8fb394b6ecbe65afcff8d333e42c0d5e217d5f0fa",
+   "art": "spiel"
+  },
+  {
+   "name": "Iron Vein",
+   "autor": "C64AIToolChain",
+   "lizenz": "MIT",
+   "info": "Action-Spiel",
+   "url": "https://raw.githubusercontent.com/dexmac221/C64AIToolChain/bdd90311463984c2ae9e37af3f2c1add7cefaacc/ironvein/ironvein.prg",
+   "datei": "Iron Vein.prg",
+   "groesse": 38913,
+   "sha256": "91e17181e75c19bad7e89821ada957a13a85c8fb7cdbb18265ed5104e2966e4b",
+   "art": "spiel"
+  },
+  {
+   "name": "LEST",
+   "autor": "Jonathan Field",
+   "lizenz": "MIT",
+   "info": "3D-Spiel aus der Ich-Perspektive, 10 Level",
+   "url": "https://raw.githubusercontent.com/needlestack/lest-c64/fb2e20a34239f032dcb05dc9b15f55a693cbf0f1/lest-c64.crt",
+   "datei": "LEST.crt",
+   "groesse": 164224,
+   "sha256": "190dae0f8d8e6ba1d41e1b58f0b7b3870f156bcb2fd33f804dc2560ccd371506",
+   "art": "spiel"
+  },
+  {
+   "name": "Meteor Storm",
+   "autor": "C64AIToolChain",
+   "lizenz": "MIT",
+   "info": "Weltraum-Ballerspiel",
+   "url": "https://raw.githubusercontent.com/dexmac221/C64AIToolChain/bdd90311463984c2ae9e37af3f2c1add7cefaacc/meteor/meteor.prg",
+   "datei": "Meteor Storm.prg",
+   "groesse": 26058,
+   "sha256": "66fdf24c7a70c57e55f672762520d64039f351083ef93fcaabe05dabb8f70af6",
+   "art": "spiel"
+  },
+  {
+   "name": "Plasma",
+   "autor": "C64AIToolChain",
+   "lizenz": "MIT",
+   "info": "Farbspiel-Effekt",
+   "url": "https://raw.githubusercontent.com/dexmac221/C64AIToolChain/bdd90311463984c2ae9e37af3f2c1add7cefaacc/plasma/plasma.prg",
+   "datei": "Plasma.prg",
+   "groesse": 2931,
+   "sha256": "28b3d636566370f59c4a95adc831b60072442c71c3329c9b9c8fb9dec95fc9a9",
+   "art": "demo"
+  },
+  {
+   "name": "Rasterbars",
+   "autor": "C64AIToolChain",
+   "lizenz": "MIT",
+   "info": "Bewegte Farbstreifen",
+   "url": "https://raw.githubusercontent.com/dexmac221/C64AIToolChain/bdd90311463984c2ae9e37af3f2c1add7cefaacc/rasterbars/rasterbars.prg",
+   "datei": "Rasterbars.prg",
+   "groesse": 3269,
+   "sha256": "a17527ae787b5cc932cef936f4034683d5ff35e11195470819ace5afec530e58",
+   "art": "demo"
+  },
+  {
+   "name": "Retaliate CE",
+   "autor": "Marcelo Lv Cabral",
+   "lizenz": "MIT",
+   "info": "Weltraum-Ballerspiel",
+   "url": "https://github.com/lvcabral/retaliate64/releases/download/v1.0.0/retaliatece.d64",
+   "datei": "Retaliate CE.d64",
+   "groesse": 174848,
+   "sha256": "fc988dea8c0dbd35fe84476694b4c0f112da32f48d8e7262f0762a37fb41446b",
+   "art": "spiel"
+  },
+  {
+   "name": "Sky Miner",
+   "autor": "C64AIToolChain",
+   "lizenz": "MIT",
+   "info": "Kristalle sammeln und Gegnern ausweichen",
+   "url": "https://raw.githubusercontent.com/dexmac221/C64AIToolChain/bdd90311463984c2ae9e37af3f2c1add7cefaacc/sky_miner/sky_miner.prg",
+   "datei": "Sky Miner.prg",
+   "groesse": 5348,
+   "sha256": "47a537efcd1a42c7070ddc88cbec2e6e4a5e71fdde345b6a544bfa47899922b9",
+   "art": "spiel"
+  },
+  {
+   "name": "Space Orbs",
+   "autor": "Space Moguls Games",
+   "lizenz": "CC BY-ND",
+   "info": "Knobelspiel für zwei Spieler (Archive.org)",
+   "url": "https://archive.org/download/spaceorbs/spaceorbs.crt",
+   "datei": "Space Orbs.crt",
+   "groesse": 16464,
+   "art": "spiel",
+   "bild": "https://archive.org/services/img/spaceorbs"
+  }
+ ]
+}

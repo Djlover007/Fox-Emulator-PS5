@@ -1,0 +1,28 @@
+diff --git a/libretro/libretro-core.c b/libretro/libretro-core.c
+index 48b5338..14e4e4f 100644
+--- a/libretro/libretro-core.c
++++ b/libretro/libretro-core.c
+@@ -177,7 +177,7 @@ int set_vdc(int enabled)
+ }
+ #endif
+ 
+-static bool request_reload_restart = false;
++bool request_reload_restart = false;
+ static bool request_restart = false;
+ static bool request_update_work_disk = false;
+ int request_model_set = -1;
+diff --git a/vice/src/drive/drive-snapshot.c b/vice/src/drive/drive-snapshot.c
+index 91a2949..c31bfbe 100644
+--- a/vice/src/drive/drive-snapshot.c
++++ b/vice/src/drive/drive-snapshot.c
+@@ -853,7 +853,9 @@ static int drive_snapshot_write_gcrimage_module(snapshot_t *s, unsigned int dnr)
+ 
+ #ifdef __LIBRETRO__
+     char filename[RETRO_PATH_MAX] = {0};
+-    snprintf(filename, sizeof(filename), "___%s", path_basename(file_system_get_disk_name(dnr+8, 0)));
++    const char *disk_name = file_system_get_disk_name(dnr+8, 0);
++    if (disk_name) /* GCR data can be loaded without an attached image */
++        snprintf(filename, sizeof(filename), "___%s", path_basename(disk_name));
+     SMW_BA(m, (const unsigned char *)filename, RETRO_PATH_MAX);
+     snapshot_module_close(m);
+     return 0;

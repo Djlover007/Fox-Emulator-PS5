@@ -1,0 +1,8 @@
+# Fox C64
+
+C64-Emulator für die PS5 (Jailbreak, `websrv`) im Fox-Stil. Design by Mr.Fox
+
+Spieleliste mit Covern und Kategorien, freie Spiele direkt laden, Spiele vom Handy per QR-Code, Spielstände, Cheat-Suche wie beim Action Replay.
+
+Bauen: PS5-SDK aus `ps5-payload-dev/pacbrew-repo` nach `/opt/ps5-payload-sdk`, `libretro/vice-libretro` (Stand 824cf3b) daneben klonen,
+`patches/vice.patch` anwenden, dann `./build.sh ps5`. Lizenz: GPL 3.
