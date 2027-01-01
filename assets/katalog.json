@@ -103,7 +103,8 @@
    "groesse": 174848,
    "sha256": "d82b6caa92a6418799baa875b65e4f306339e1730e25c57147f8f0f1cee6b012",
    "art": "spiel",
-   "genre": "Abenteuer"
+   "genre": "Abenteuer",
+   "tipp": true
   },
   {
    "name": "Deep Signal",
@@ -128,7 +129,8 @@
    "groesse": 121012737,
    "sha256": "fd19a7e8e083b5e437050d73cfe25f166aa2954aa1da2583b67cc9f085e04daa",
    "art": "spiel",
-   "genre": "Abenteuer"
+   "genre": "Abenteuer",
+   "tipp": true
   },
   {
    "name": "Dreadcastle",
@@ -188,7 +190,8 @@
    "groesse": 288768,
    "sha256": "05a2b0f3f5926c784da24be78ece5850933079ac18584b296111d7ee6c78d8b2",
    "art": "spiel",
-   "genre": "Action"
+   "genre": "Action",
+   "tipp": true
   },
   {
    "name": "Fulgor",
@@ -235,7 +238,8 @@
    "groesse": 65728,
    "sha256": "f64b0260351e930f72945fa8ce9cede879cf647a262da90ac4b797265423c811",
    "art": "spiel",
-   "genre": "Knobeln"
+   "genre": "Knobeln",
+   "tipp": true
   },
   {
    "name": "Ion Rift",
@@ -295,7 +299,8 @@
    "groesse": 174848,
    "sha256": "73436648e695146174cee45f9e5aaf97fa9b9ac2d9b9bbed07574dfecd330e75",
    "art": "spiel",
-   "genre": "Ballern"
+   "genre": "Ballern",
+   "tipp": true
   },
   {
    "name": "Meteor Storm",
@@ -331,7 +336,8 @@
    "groesse": 65728,
    "sha256": "85852460640928d4a7738698898d291b4c785655ea589d5b1c2c23873281fa36",
    "art": "spiel",
-   "genre": "Action"
+   "genre": "Action",
+   "tipp": true
   },
   {
    "name": "On the Run",
@@ -355,7 +361,8 @@
    "groesse": 174848,
    "sha256": "e28953251d76569a50a7be3307b6d66c18046c5a4d7271e617ef642606f668e7",
    "art": "spiel",
-   "genre": "Abenteuer"
+   "genre": "Abenteuer",
+   "tipp": true
   },
   {
    "name": "Plasma",
@@ -437,7 +444,8 @@
    "groesse": 65728,
    "sha256": "b75d1ee61c56ca9bad5ad2d802e615b35176d4e048d0bf96e70915094eb7ba4c",
    "art": "spiel",
-   "genre": "Rennen"
+   "genre": "Rennen",
+   "tipp": true
   },
   {
    "name": "Swarm",
@@ -462,7 +470,8 @@
    "groesse": 2014748,
    "sha256": "5c0646f09f3492bc6ac70f871255ba9f6802e7a610d5b31fd944e3c002fcfedd",
    "art": "spiel",
-   "genre": "Abenteuer"
+   "genre": "Abenteuer",
+   "tipp": true
   },
   {
    "name": "The Uni Games",
@@ -511,7 +520,8 @@
    "groesse": 525376,
    "sha256": "39fbd4ef2354b2bf8fe636e87827fcc8d6fc728647d51df134e8d72430147257",
    "art": "spiel",
-   "genre": "Knobeln"
+   "genre": "Knobeln",
+   "tipp": true
   },
   {
    "name": "Vexor",
@@ -536,7 +546,8 @@
    "groesse": 59719655,
    "sha256": "0035af2d3655597b5218958c079c572d4bcd7ff3b51eaade9e3c307122459f60",
    "art": "spiel",
-   "genre": "Abenteuer"
+   "genre": "Abenteuer",
+   "tipp": true
   },
   {
    "name": "Zyron",
@@ -548,7 +559,8 @@
    "groesse": 65728,
    "sha256": "ee5275a679ed909659b216424dae38e96a095326b4489c913a59975ddcfb410a",
    "art": "spiel",
-   "genre": "Ballern"
+   "genre": "Ballern",
+   "tipp": true
   }
  ]
 }

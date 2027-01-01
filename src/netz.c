@@ -92,7 +92,7 @@ static int katalog(Liste *l, const char *json, const char *quelle) {
     if (!http(url) || !bib_endung_ok(datei) || l->n > 3000) continue;
     Angebot *a = neu(l); if (!a) break;
     T(a->url, url); T(a->datei, datei); T(a->name, *js(e, "name") ? js(e, "name") : datei); T(a->autor, js(e, "autor"));
-    T(a->lizenz, js(e, "lizenz")); T(a->info, js(e, "info")); T(a->genre, js(e, "genre")); a->sys = !strcasecmp(js(e, "system"), "ps1") ? PS1 : bib_system(datei) == PS1 ? PS1 : C64; T(a->sha, js(e, "sha256")); T(a->quelle, quelle); if (http(js(e, "bild"))) T(a->bild, js(e, "bild")); a->demo = *js(e, "art") ? !strcasecmp(js(e, "art"), "demo") : bib_klingt_nach_demo(datei);
+    T(a->lizenz, js(e, "lizenz")); T(a->info, js(e, "info")); T(a->genre, js(e, "genre")); a->tipp = cJSON_IsTrue(cJSON_GetObjectItem(e, "tipp")); a->sys = !strcasecmp(js(e, "system"), "ps1") ? PS1 : bib_system(datei) == PS1 ? PS1 : C64; T(a->sha, js(e, "sha256")); T(a->quelle, quelle); if (http(js(e, "bild"))) T(a->bild, js(e, "bild")); a->demo = *js(e, "art") ? !strcasecmp(js(e, "art"), "demo") : bib_klingt_nach_demo(datei);
     const cJSON *g = cJSON_GetObjectItem(e, "groesse"); a->groesse = cJSON_IsNumber(g) ? (int64_t)g->valuedouble : 0; k++;
   }
   cJSON_Delete(w); return k;
@@ -213,16 +213,18 @@ static bool cue_teile(const char *url, const char *cue, char *f, size_t fn) {
 // Cover liegen mitgeliefert unter cover/<Spielname>.png, geholte unter cover/geholt/
 static bool cover_ok(const Puffer *p) { return p->n > 100 && (!memcmp(p->d, "\x89PNG", 4) || !memcmp(p->d, "\xFF\xD8\xFF", 3)); }
 static void cover_pfad(const Angebot *a, char *o, size_t n) { unsigned long long h = 1469598103934665603ULL; for (const char *c = a->bild; *c; c++) h = (h ^ (unsigned char)*c) * 1099511628211ULL; snprintf(o, n, "%s/cover/geholt/%016llx.img", basis, h); }
-static pthread_mutex_t cm = PTHREAD_MUTEX_INITIALIZER; static bool c_laeuft; static char c_kein[700];
+static pthread_mutex_t cm = PTHREAD_MUTEX_INITIALIZER; static bool c_laeuft; static char c_kein[64][80]; static int c_kein_n; // Bilder, die es nicht gibt, nicht immer wieder versuchen
+static const char *c_ende(const char *u) { size_t n = strlen(u); return n > 79 ? u + n - 79 : u; }
+static bool c_fehlt(const char *u) { for (int i = 0; i < 64; i++) if (!strcmp(c_kein[i], c_ende(u))) return true; return false; }
 static void *cover_thread(void *u) {
   Angebot *a = u; char z[PFAD], f[300]; Puffer p; bool ok = false; cover_pfad(a, z, sizeof z);
   if (holen(a->bild, &p, 8 << 20, f, sizeof f)) { ok = cover_ok(&p) && datei_schreiben(z, p.d, p.n); free(p.d); }
-  pthread_mutex_lock(&cm); c_laeuft = false; if (!ok) snprintf(c_kein, sizeof c_kein, "%s", a->bild); pthread_mutex_unlock(&cm); free(a); return NULL;
+  pthread_mutex_lock(&cm); c_laeuft = false; if (!ok) snprintf(c_kein[c_kein_n++ % 64], 80, "%s", c_ende(a->bild)); pthread_mutex_unlock(&cm); free(a); return NULL;
 }
 bool netz_cover(const Angebot *a, char *o, size_t n) {
   char z[PFAD]; if ((bib_fertig(a->datei, a->demo, z, sizeof z) || bib_zielpfad(a->datei, a->demo, z, sizeof z)) && bib_cover(z, o, n)) return true;
   if (!*a->bild) return false; cover_pfad(a, o, n); if (datei_da(o)) return true;
-  pthread_mutex_lock(&cm); bool los = !c_laeuft && strcmp(c_kein, a->bild); if (los) c_laeuft = true; pthread_mutex_unlock(&cm);
+  pthread_mutex_lock(&cm); bool los = !c_laeuft && !c_fehlt(a->bild); if (los) c_laeuft = true; pthread_mutex_unlock(&cm);
   if (los) { Angebot *k = malloc(sizeof *k); if (k) *k = *a; if (!k || !faden(cover_thread, k)) { free(k); pthread_mutex_lock(&cm); c_laeuft = false; pthread_mutex_unlock(&cm); } }
   return false;
 }

@@ -1,4 +1,4 @@
-Fox Emulator PS5 2.2 - C64 und PS1 auf der PS5 (Jailbreak nötig). Design by Mr.Fox
+Fox Emulator PS5 2.3 - C64 und PS1 auf der PS5 (Jailbreak nötig). Design by Mr.Fox
 
 INSTALLIEREN
 1. Den ganzen Ordner "FoxEmulatorPS5" per FTP (z. B. mit Fox PS5) nach /data/homebrew/ kopieren.
@@ -12,12 +12,14 @@ AKTUALISIEREN: Die App holt neue Versionen beim Start selbst, danach einmal neu 
 UMSCHALTEN: Im Menü OPTIONS drücken, dann wechselt die App zwischen C64 und PS1.
 
 SPIELE
-- In der App unter "Spiele laden", oder vom Handy per QR-Code unter "Handy".
+- In der App im Store, oder vom Handy per QR-Code unter "Handy".
 - C64 per FTP nach FoxEmulatorPS5/spiele/ oder auf USB in den Ordner "c64".
   D64 G64 D71 D81 (Diskette), T64 TAP (Kassette), CRT (Modul), PRG P00 (Programm), M3U.
 - PS1 per FTP nach FoxEmulatorPS5/spiele/PS1/Spiele/ oder auf USB in den Ordner "ps1".
   CUE mit BIN, CHD, PBP, ISO, IMG, EXE. Mehrere CDs: M3U-Datei mit den CUE-Namen.
 - ZIP, 7z und RAR entpackt die App selbst und sortiert den Inhalt ein. Ohne Passwort.
+- Eigene Seiten im Store: In der App "Handy" öffnen, QR-Code scannen, Adresse eintragen (GitHub-Projekt, freies Spiel bei
+  Archive.org oder eine Spieleliste als JSON). Jede Quelle bekommt ein eigenes Regal, für C64 und PS1.
 - Eigenes Cover: Bild mit gleichem Namen neben das Spiel legen (PNG oder JPG), oder vom Handy schicken.
 
 PS1-TASTEN: wie auf der PS1. OPTIONS = START, L3 = SELECT, R3 halten = Vorspulen, Touchpad = Pause und Spielstände.

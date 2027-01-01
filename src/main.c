@@ -338,7 +338,7 @@ static void spiel_lauf(void) {
 }
 
 // ---------- Hauptmenue ----------
-static const char *const REITER[] = {"Meine Spiele", "Spiele laden", "Handy", "Einstellungen"}; static int reiter, wahl[4]; static int dl_zuletzt = -1;
+static const char *const REITER[] = {"Meine Spiele", "Store", "Handy", "Einstellungen"}; static int reiter, wahl[4]; static int dl_zuletzt = -1;
 static void kopf(void) {
   memcpy(px, hinten, B * H * 4); logo(96, 52, 104); text(216, 102, APP_NAME, 34, 1, C_TEXT, 0);
   int ux = taste(528, 90, "OPTIONS") + 10; for (int i = 0; i < 2; i++) { bool an = (i ? PS1 : C64) == sys; const char *n = i ? "PS1" : "C64"; int b = breite(n, 24, 1) + 20; if (an) rund(ux, 68, b, 44, 22, C_ORANGE, 255); text(ux + 10, 99, n, 24, 1, an ? C_DUNKEL : C_MATT, 0); ux += b; } text(217, 138, "Design by Mr.Fox", 23, 0, C_MATT, 0);
@@ -359,8 +359,6 @@ static void karte(void) { rund(1164, 216, 660, 728, 24, C_KARTE, 235); }
 // Filterleiste, mit links/rechts umschalten
 static int filter[2]; static int treffer[20001], treffer_n;
 static const char *const F_SPIELE[] = {"Alle", "Spiele", "Demos", "Diskette", "Kassette", "Modul", "Programm", NULL}, *const F_PS1[] = {"Alle", "Spiele", "Demos", "CD", "Programm", NULL}, *const F_LADEN[] = {"Alle", "Ballern", "Action", "Rennen", "Knobeln", "Abenteuer", "Demos", "Andere", NULL};
-// Passt das Angebot in die Kategorie? "Andere" sind Spiele ohne Angabe, meist aus eigenen Quellen
-static bool passt(const Angebot *a, int f) { if (!f) return true; if (!strcmp(F_LADEN[f], "Demos")) return a->demo; if (a->demo) return false; for (int i = 1; i <= 5; i++) if (!strcmp(a->genre, F_LADEN[i])) return i == f; return f == 7; }
 static void filterleiste(const char *const *f, int *w, int *auswahl) {
   int n = anzahl(f), x = 96; if (DR(LINKS)) { *w = (*w + n - 1) % n; *auswahl = 0; } if (DR(RECHTS)) { *w = (*w + 1) % n; *auswahl = 0; }
   for (int i = 0; i < n; i++) { int gr = n > 7 ? 24 : 26, pol = n > 7 ? 16 : 22, b = breite(f[i], gr, i == *w) + 2 * pol; rund(x, 216, b, 56, 28, i == *w ? C_TEXT : C_KARTE2, i == *w ? 255 : 200); text(x + pol, 253, f[i], gr, i == *w, i == *w ? 0xFF15152B : C_MATT, 0); x += b + (n > 7 ? 8 : 12); }
@@ -384,7 +382,7 @@ static void r_spiele(void) {
   const char *const *fl = sys == PS1 ? F_PS1 : F_SPIELE; filterleiste(fl, &filter[0], &wahl[0]); int f = filter[0]; treffer_n = 0; if (f < 2 && sys == C64) treffer[treffer_n++] = -1;
   for (int i = 0; i < spiele_n && treffer_n < 20000; i++) { Spiel *s = &spiele[i]; if (!f || (f == 1 && !s->demo) || (f == 2 && s->demo) || (f > 2 && !strcmp(s->art, fl[f]))) treffer[treffer_n++] = i; }
   int n = treffer_n, von; karte(); char r[64], p[PFAD];
-  if (!n) { rund(96, OBEN, 1020, 120, 16, C_KARTE, 220); text(124, OBEN + 70, sys == PS1 && !f ? "Noch keine PS1-Spiele da" : "Hier ist noch nichts drin", 30, 1, C_TEXT, 0); platzhalter(); if (sys == PS1 && !f) absatz(1204, 720, 580, "Hol dir freie Spiele unter „Spiele laden“, schick eigene vom Handy oder leg sie auf USB in den Ordner „ps1“.", 26, C_MATT); hilfe((const char *const[]){"o", "App beenden", NULL}); return; }
+  if (!n) { rund(96, OBEN, 1020, 120, 16, C_KARTE, 220); text(124, OBEN + 70, sys == PS1 && !f ? "Noch keine PS1-Spiele da" : "Hier ist noch nichts drin", 30, 1, C_TEXT, 0); platzhalter(); if (sys == PS1 && !f) absatz(1204, 720, 580, "Hol dir freie Spiele im Store, schick eigene vom Handy oder leg sie auf USB in den Ordner „ps1“.", 26, C_MATT); hilfe((const char *const[]){"o", "App beenden", NULL}); return; }
   char gt[40]; blaettern(n, &wahl[0]); rollen(n, &wahl[0], &von); int w = wahl[0];
   for (int i = von; i < n && i < von + ZEILEN; i++) { int y = OBEN + (i - von) * 92; if (treffer[i] < 0) zeile(0, y, w == i, "C64 einschalten", "Direkt ins BASIC, ganz ohne Spiel", "", 0); else { Spiel *s = &spiele[treffer[i]]; char u[200]; snprintf(u, sizeof u, "%s%s%s", s->demo ? "Demo, " : "", s->art, strncmp(s->pfad, "/mnt/", 5) ? "" : " auf USB"); zeile(i, y, w == i, s->name, u, s->endung, format_farbe(s->art)); } } leiste(n, von);
   Spiel *s = treffer[w] >= 0 ? &spiele[treffer[w]] : NULL; const char *pf = s ? s->pfad : ""; stand_pfad(p, sizeof p, pf, "auto"); bool stand = datei_da(p); char c[PFAD];
@@ -392,25 +390,75 @@ static void r_spiele(void) {
   else if (vorschau_holen(pf)) for (int y = 0; y < 406; y++) for (int x = 0; x < 580; x++) punkt(1204 + x, 256 + y, vorschau[y * 272 / 406 * 384 + x * 384 / 580], 255); else platzhalter();
   text(1204, 720, s ? s->name : "C64 einschalten", 34, 1, C_TEXT, 580);
   if (s) { int x = marke(1204, 744, s->endung, format_farbe(s->art)); groesse_text(s->groesse, gt, sizeof gt); snprintf(r, sizeof r, "%s, %s", s->art, gt); text(x, 774, r, 26, 0, C_MATT, 1784 - x); }
-  if (stand) text(1204, 842, "Spielstand vorhanden", 26, 1, C_GUT, 0); else if (!spiele_n) absatz(1204, 790, 580, "Noch keine Spiele da. Hol dir welche unter „Spiele laden“ oder schick sie vom Handy.", 26, C_MATT);
+  if (stand) text(1204, 842, "Spielstand vorhanden", 26, 1, C_GUT, 0); else if (!spiele_n) absatz(1204, 790, 580, "Noch keine Spiele da. Hol dir welche im Store oder schick sie vom Handy.", 26, C_MATT);
   if (stand) hilfe((const char *const[]){"x", "Weiterspielen", "q", "Neu starten", "o", "App beenden", NULL}); else hilfe((const char *const[]){"x", "Starten", "o", "App beenden", NULL});
   if (DR(KREUZ | QUADRAT)) spiel_starten(pf, s ? s->name : "C64 BASIC", stand && DR(KREUZ));
 }
+// ---------- Store ----------
+static const char *netz_laeuft_text(void) { return angebote_n ? "Eigene Seiten hinzufügen" : "Der Store wird geladen …"; }
+#define KW 264
+#define KH 198
+typedef struct { char pfad[PFAD]; uint32_t px[KW * KH]; Uint32 benutzt; bool da, ok; } Kachel;
+static Kachel kacheln[40]; static int kachel_rest; // hoechstens ein Bild je Durchlauf laden, damit nichts ruckelt
+static const uint32_t *kachel(const char *pfad) {
+  Kachel *alt = &kacheln[0]; for (int i = 0; i < 40; i++) { Kachel *k = &kacheln[i]; if (k->da && !strcmp(k->pfad, pfad)) { k->benutzt = SDL_GetTicks(); return k->ok ? k->px : NULL; } if (!k->da || (alt->da && k->benutzt < alt->benutzt)) alt = k; }
+  if (kachel_rest <= 0) return NULL; kachel_rest--;
+  int w, h, n; unsigned char *b = stbi_load(pfad, &w, &h, &n, 3); alt->da = true; alt->ok = b != NULL; alt->benutzt = SDL_GetTicks(); snprintf(alt->pfad, sizeof alt->pfad, "%s", pfad); if (!b) return NULL;
+  // Bild fuellt die Kachel, Ueberstand wird abgeschnitten
+  float s = fminf((float)w / KW, (float)h / KH); float ox = (w - KW * s) / 2, oy = (h - KH * s) / 2; int f = s > 1.5f ? (int)ceilf(s) : 1; if (f > 6) f = 6;
+  for (int y = 0; y < KH; y++) for (int x = 0; x < KW; x++) { unsigned r = 0, g = 0, c = 0; for (int j = 0; j < f; j++) for (int i = 0; i < f; i++) { int u = (int)(ox + (x + (i + .5f) / f) * s), v = (int)(oy + (y + (j + .5f) / f) * s); if (u < 0) u = 0; if (v < 0) v = 0; if (u >= w) u = w - 1; if (v >= h) v = h - 1; const unsigned char *p = b + (v * w + u) * 3; r += p[0]; g += p[1]; c += p[2]; } unsigned q = f * f; alt->px[y * KW + x] = 0xFF000000 | r / q << 16 | g / q << 8 | c / q; }
+  stbi_image_free(b); return alt->px;
+}
+typedef struct { char titel[130]; int von, n; } Regal;
+static Regal regale[60]; static int regale_n, regal_wahl, platz_wahl[60], laden_sys = -1; 
+static void regal(const char *titel, int art, const char *wert) { // art 0 Tipps, 1 Spielart, 2 Demos, 3 andere, 4 eigene Quelle
+  if (regale_n == 59) return; Regal *r = &regale[regale_n]; r->von = treffer_n; snprintf(r->titel, sizeof r->titel, "%s", titel);
+  for (int i = 0; i < angebote_n && treffer_n < 20000; i++) { Angebot *g = &angebote[i]; if (g->sys != sys) continue; bool eigen = strcmp(g->quelle, "Fox-Auswahl") != 0, rein;
+    bool bekannt = false; for (int k = 1; k <= 5; k++) bekannt |= !strcmp(g->genre, F_LADEN[k]);
+    if (art == 4) rein = eigen && !strcmp(g->quelle, wert); else if (eigen) rein = false; else rein = art == 0 ? g->tipp : art == 1 ? !g->demo && !strcmp(g->genre, wert) : art == 2 ? g->demo : !g->demo && !bekannt;
+    if (rein) treffer[treffer_n++] = i; }
+  r->n = treffer_n - r->von; if (r->n) regale_n++;
+}
+static void regale_bauen(void) {
+  regale_n = treffer_n = 0; static const char *const T[] = {"", "Ballerspiele", "Action", "Rennen", "Knobeln", "Abenteuer und Rollenspiele"};
+  regal("Empfohlen", 0, NULL); for (int i = 1; i <= 5; i++) regal(T[i], 1, F_LADEN[i]); regal("Weitere Spiele", 3, NULL); regal("Demos", 2, NULL);
+  char letzte[120] = ""; for (int i = 0; i < angebote_n; i++) { Angebot *g = &angebote[i]; if (g->sys != sys || !strcmp(g->quelle, "Fox-Auswahl") || !strcmp(g->quelle, letzte)) continue; snprintf(letzte, sizeof letzte, "%s", g->quelle); bool schon = false; for (int k = 0; k < i && !schon; k++) schon = angebote[k].sys == sys && !strcmp(angebote[k].quelle, letzte); if (!schon) regal(letzte, 4, letzte); }
+  Regal *r = &regale[regale_n++]; snprintf(r->titel, sizeof r->titel, "Mehr Spiele"); r->von = treffer_n; r->n = 1; treffer[treffer_n++] = -1; // Kachel "Quelle hinzufuegen"
+  if (laden_sys != sys) { laden_sys = sys; regal_wahl = 0; memset(platz_wahl, 0, sizeof platz_wahl); }
+  if (regal_wahl >= regale_n) regal_wahl = regale_n - 1; for (int i = 0; i < regale_n; i++) if (platz_wahl[i] >= regale[i].n) platz_wahl[i] = regale[i].n - 1;
+}
+static void rahmen(int x, int y, int w, int h, uint32_t c) { rund(x - 7, y - 7, w + 14, h + 14, 18, c, 255); }
+static void kachel_zeichnen(int x, int y, const Angebot *g, bool an) {
+  if (an) rahmen(x, y, KW, KH, C_ORANGE); char c[PFAD]; const uint32_t *b = g && netz_cover(g, c, sizeof c) ? kachel(c) : NULL;
+  if (b) { for (int j = 0; j < KH; j++) { int n = x + KW > B ? B - x : KW; if (n > 0) memcpy(px + (y + j) * B + x, b + j * KW, n * 4); } }
+  else { kasten(x, y, KW, KH, sys == PS1 ? 0xFF4A5064 : 0xFF33339A, 255); if (g) logo(x + KW / 2 - 50, y + 26, 100); else { kasten(x + KW / 2 - 4, y + 42, 8, 70, C_TEXT, 255); kasten(x + KW / 2 - 35, y + 73, 70, 8, C_TEXT, 255); } }
+  kasten(x, y + KH - 44, KW, 44, 0xFF0A0A16, 215); text(x + 12, y + KH - 14, g ? g->name : "Quelle hinzufügen", 23, 1, C_TEXT, KW - 24 - (g && g->da ? 34 : 0));
+  if (g && g->da) { rund(x + KW - 40, y + KH - 36, 28, 28, 14, C_GUT, 255); for (int i = 0; i < 6; i++) kasten(x + KW - 33 + i, y + KH - 22 + i, 3, 4, 0xFF0B2A18, 255); for (int i = 0; i < 10; i++) kasten(x + KW - 28 + i, y + KH - 17 - i, 3, 4, 0xFF0B2A18, 255); }
+}
 static void r_laden(void) {
-  float a; char t[300], p[PFAD]; int st = netz_status(&a, t, sizeof t, p, sizeof p); filterleiste(F_LADEN, &filter[1], &wahl[1]); int f = filter[1];
-  netz_sperren(); treffer_n = 0; for (int i = 0; i < angebote_n && treffer_n < 20000; i++) if (angebote[i].sys == sys && passt(&angebote[i], f)) treffer[treffer_n++] = i;
-  int n = treffer_n, von, los = -1; char start[PFAD] = "", sname[200] = ""; bool da = false; karte(); blaettern(n ? n : 1, &wahl[1]); rollen(n ? n : 1, &wahl[1], &von); int w = wahl[1];
-  if (n) { for (int i = von; i < n && i < von + ZEILEN; i++) { Angebot *g = &angebote[treffer[i]]; char u[300], e[8], r[40]; endung_gross(g->datei, e); snprintf(u, sizeof u, "%s%s%s", g->autor, *g->autor ? ", " : "", bib_art(g->datei)); snprintf(r, sizeof r, "%s%s", g->da ? "Geladen  " : "", e); zeile(i, OBEN + (i - von) * 92, i == w, g->name, u, r, g->da ? C_GUT : format_farbe(bib_art(g->datei))); } leiste(n, von);
-    Angebot *g = &angebote[treffer[w]]; char c[PFAD], z[300], e[8]; if (netz_cover(g, c, sizeof c) && cover_laden(c)) cover_zeigen(1204, 246, 580, 340); else { rund(1204, 246, 580, 340, 16, 0xFF3B3BB0, 255); logo(1394, 316, 200); }
-    text(1204, 640, g->name, 34, 1, C_TEXT, 580); endung_gross(g->datei, e); int x = marke(1204, 660, e, format_farbe(bib_art(g->datei))); if (g->demo) x = marke(x, 660, "Demo", 0xFFF0A0E0); else if (*g->genre) x = marke(x, 660, g->genre, 0xFFD9C8FF); { char gt[40] = ""; if (g->groesse) groesse_text(g->groesse, gt, sizeof gt); snprintf(z, sizeof z, "%s%s%s", bib_art(g->datei), *gt ? ", " : "", gt); } text(x, 690, z, 25, 0, C_MATT, 1784 - x);
-    int y = absatz(1204, 742, 580, *g->info ? g->info : g->datei, 25, C_TEXT); snprintf(z, sizeof z, "Lizenz: %s", g->lizenz); text(1204, y, z, 23, 0, C_MATT, 580); text(1204, y + 32, g->quelle, 23, 0, C_MATT, 580);
-    da = g->da; if (da && DR(KREUZ)) { if (!bib_fertig(g->datei, g->demo, start, sizeof start)) g->da = false; snprintf(sname, sizeof sname, "%s", g->name); } else if (DR(KREUZ | QUADRAT) && st != 1) los = treffer[w];
-  } else { rund(96, OBEN, 1020, 120, 16, C_KARTE, 220); text(124, OBEN + 70, angebote_n ? "In dieser Kategorie ist noch nichts" : "Liste wird geholt …", 30, 1, C_TEXT, 0); }
-  netz_freigeben();
-  if (st == 1) { rund(1204, 872, 580, 20, 10, C_KARTE2, 255); int b = (int)(580 * a); if (b > 20) rund(1204, 872, b, 20, 10, C_ORANGE, 255); char z[330]; snprintf(z, sizeof z, "%s: %d %%", t, (int)(a * 100)); text(1204, 924, z, 25, 1, C_TEXT, 580); }
-  else if (st) absatz(1204, 892, 580, t, 25, st == 2 ? C_GUT : C_ROT);
-  if (da) hilfe((const char *const[]){"x", "Starten", "q", "Noch mal laden", "d", "Liste neu holen", NULL}); else hilfe((const char *const[]){"x", "Herunterladen", "d", "Liste neu holen", "L2", "", "R2", "Blättern", NULL});
-  if (DR(HOCH | RUNTER | LINKS | RECHTS)) netz_status_weg(); if (DR(DREIECK)) { netz_neu_laden(); melde("Liste und Quellen werden neu geholt"); } if (los >= 0) netz_herunterladen(los);
+  float a; char t[300], p[PFAD]; int st = netz_status(&a, t, sizeof t, p, sizeof p); char start[PFAD] = "", sname[200] = ""; int los = -1; kachel_rest = 1;
+  netz_sperren(); regale_bauen();
+  if (DR(HOCH) && regal_wahl) regal_wahl--; if (DR(RUNTER) && regal_wahl < regale_n - 1) regal_wahl++; Regal *r = &regale[regal_wahl]; int *pl = &platz_wahl[regal_wahl];
+  if (DR(LINKS) && *pl) (*pl)--; if (DR(RECHTS) && *pl < r->n - 1) (*pl)++; if (DR(J(L2))) *pl = *pl > 5 ? *pl - 6 : 0; if (DR(J(R2))) *pl = *pl + 6 < r->n ? *pl + 6 : r->n - 1;
+  Angebot *g = treffer[r->von + *pl] >= 0 ? &angebote[treffer[r->von + *pl]] : NULL;
+  // Grosse Vorschau
+  rund(96, 208, 1728, 262, 24, C_KARTE, 235); char c[PFAD], z[400]; int tx = 480; bool da = false;
+  if (g) { char e[8]; if (netz_cover(g, c, sizeof c) && cover_laden(c)) cover_zeigen(112, 224, 340, 230); else { rund(112, 224, 340, 230, 16, sys == PS1 ? 0xFF5A6075 : 0xFF3B3BB0, 255); logo(202, 259, 160); }
+    text(tx, 268, g->name, 44, 1, C_TEXT, 860); endung_gross(g->datei, e); int x = marke(tx, 288, e, format_farbe(bib_art(g->datei))); if (g->demo) x = marke(x, 288, "Demo", 0xFFF0A0E0); else if (*g->genre) x = marke(x, 288, g->genre, 0xFFD9C8FF);
+    char gt[40] = ""; if (g->groesse) groesse_text(g->groesse, gt, sizeof gt); snprintf(z, sizeof z, "%s%s%s", g->autor, *g->autor && *gt ? ", " : "", gt); text(x + 4, 318, z, 25, 0, C_MATT, 1360 - x);
+    text(tx, 372, *g->info ? g->info : g->datei, 27, 0, C_TEXT, 880); snprintf(z, sizeof z, "Kostenlos, Lizenz: %s", g->lizenz); if (strcmp(g->quelle, "Fox-Auswahl")) snprintf(z, sizeof z, "Lizenz: %s, %s", g->lizenz, g->quelle); text(tx, 414, z, 23, 0, C_MATT, 880);
+    da = g->da; if (da && DR(KREUZ)) { if (!bib_fertig(g->datei, g->demo, start, sizeof start)) g->da = false; snprintf(sname, sizeof sname, "%s", g->name); } else if (DR(KREUZ | QUADRAT) && st != 1) los = treffer[r->von + *pl];
+    int kx = 1400; if (st == 1) { text(kx, 300, t, 25, 1, C_TEXT, 390); rund(kx, 322, 390, 22, 11, C_KARTE2, 255); int b = (int)(390 * a); if (b > 22) rund(kx, 322, b, 22, 11, C_ORANGE, 255); snprintf(z, sizeof z, "%d %%", (int)(a * 100)); text(kx, 384, z, 25, 1, C_TEXT, 0); }
+    else { rund(kx, 288, 390, 72, 36, da ? C_GUT : C_ORANGE, 255); mitte(kx + 195, 334, da ? "Starten" : "Herunterladen", 30, 1, da ? 0xFF0B2A18 : C_DUNKEL); if (st) absatz(kx, 396, 390, t, 23, st == 2 ? C_GUT : C_ROT); }
+  } else { text(128, 268, netz_laeuft_text(), 44, 1, C_TEXT, 1600); absatz(128, 322, 1500, "Trag mit dem Handy weitere Adressen ein: ein GitHub-Projekt, ein freies Spiel bei Archive.org oder eine Spieleliste. Jede Quelle bekommt hier ihr eigenes Regal. Kreuz zeigt dir den QR-Code.", 27, C_MATT); }
+  // Zwei Regale sichtbar
+  int von = regal_wahl; if (von > regale_n - 2) von = regale_n > 1 ? regale_n - 2 : 0;
+  for (int i = von; i < regale_n && i < von + 2; i++) { Regal *q = &regale[i]; int y = 474 + (i - von) * 244; bool an = i == regal_wahl; text(96, y + 28, q->titel, 28, 1, an ? C_TEXT : C_MATT, 1300); if (q->n > 6) { snprintf(z, sizeof z, "%d von %d", platz_wahl[i] + 1, q->n); text(1824 - breite(z, 23, 0), y + 27, z, 23, 0, C_MATT, 0); }
+    int w = platz_wahl[i], ab = w > 4 ? w - 4 : 0; if (ab > q->n - 6) ab = q->n > 6 ? q->n - 6 : 0; for (int k = ab; k < q->n && k < ab + 6; k++) kachel_zeichnen(96 + (k - ab) * 292, y + 46, treffer[q->von + k] >= 0 ? &angebote[treffer[q->von + k]] : NULL, an && k == w); }
+  bool quelle = !g; netz_freigeben();
+  if (quelle) hilfe((const char *const[]){"x", "QR-Code zeigen", "d", "Store neu laden", NULL}); else if (da) hilfe((const char *const[]){"x", "Starten", "q", "Noch mal laden", "d", "Store neu laden", NULL}); else hilfe((const char *const[]){"x", "Herunterladen", "d", "Store neu laden", "L2", "", "R2", "Weiter blättern", NULL});
+  if (quelle && DR(KREUZ)) reiter = 2;
+  if (DR(HOCH | RUNTER | LINKS | RECHTS)) netz_status_weg(); if (DR(DREIECK)) { netz_neu_laden(); melde("Der Store wird neu geladen"); } if (los >= 0) netz_herunterladen(los);
   if (st == 2 && dl_zuletzt != 2) bib_einlesen(); dl_zuletzt = st; if (*start) { if (datei_da(start)) spiel_starten(start, sname, false); else netz_neu_laden(); }
 }
 static void r_handy(void) {
