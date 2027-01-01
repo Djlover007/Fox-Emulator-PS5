@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stddef.h>
-#define FOX_VERSION "2.1"
+#define FOX_VERSION "2.2"
 #define APP_NAME "Fox Emulator PS5"
 #define PFAD 1024
 
@@ -70,6 +70,8 @@ void netz_sperren(void); void netz_freigeben(void);  // schuetzt angebote + quel
 void netz_neu_laden(void);           // Katalog und Quellen im Hintergrund holen
 bool netz_laedt(void);
 void netz_herunterladen(int idx);
+char *netz_text(const char *url, char *fehler, size_t fn); // mit free() freigeben
+bool netz_datei(const char *url, const char *ziel, const char *sha256, char *fehler, size_t fn);
 // Status: 0 nichts, 1 laeuft, 2 fertig, 3 Fehler
 int netz_status(float *anteil, char *text, size_t n, char *pfad, size_t pn);
 void netz_status_weg(void);
@@ -108,3 +110,7 @@ bool bib_ist_archiv(const char *name);
 bool bib_fertig(const char *name, bool demo, char *out, size_t n); // startbare Datei, falls schon geladen
 int archiv_auspacken(const char *datei, const char *name, bool demo, char *haupt, size_t hn, char *msg, size_t mn);
 bool archiv_haupt(const char *name, char *out, size_t n);
+
+// --- Updates (update.c) ---
+void update_suchen(bool von_hand);
+int update_stand(char *text, size_t n); // 0 nichts, 1 aktuell, 2 laeuft, 3 eingebaut (Neustart noetig), 4 Fehler

@@ -114,17 +114,17 @@ void ton_ausgabe(const int16_t *d, size_t n) { // die PS5 spielt immer 48000 Hz,
 static int ton_ms(void) { return (int)(SDL_GetQueuedAudioSize(ton_dev) / 192); }
 
 // ---------- Einstellungen ----------
-static struct { int format, scan, crop, modell, sid, port, turbo, farben, laut, pad, hoch, cd; } ein = {0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0};
+static struct { int format, scan, crop, modell, sid, port, turbo, farben, laut, pad, hoch, cd, upd; } ein = {0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0};
 static const char *const W_FORMAT[] = {"Original 4:3", "Bildschirm füllen", "Ganze Pixel", NULL}, *const W_AN[] = {"Aus", "An", NULL}, *const W_CROP[] = {"Voller Rand", "Schmaler Rand", "Kein Rand", NULL},
   *const W_MODELL[] = {"Automatisch", "C64 PAL (Europa)", "C64 NTSC (USA)", "C64C PAL", NULL}, *const W_SID[] = {"Passend zum Modell", "6581 (alter C64)", "8580 (neuer C64)", NULL}, *const W_PORT[] = {"Anschluss 1", "Anschluss 2", NULL},
-  *const W_FARBEN[] = {"Colodore", "Pepto", "Community", "Grüner Monitor", NULL}, *const W_LADEN[] = {"Schnell", "Wie früher", NULL}, *const W_PAD[] = {"Digital", "Analog (DualShock)", NULL}, *const W_HOCH[] = {"Original", "Doppelt so fein", NULL}, *const W_CD[] = {"Normal", "Turbo", NULL};
+  *const W_FARBEN[] = {"Colodore", "Pepto", "Community", "Grüner Monitor", NULL}, *const W_LADEN[] = {"Schnell", "Wie früher", NULL}, *const W_PAD[] = {"Digital", "Analog (DualShock)", NULL}, *const W_HOCH[] = {"Original", "Doppelt so fein", NULL}, *const W_CD[] = {"Normal", "Turbo", NULL}, *const W_UPD[] = {"Automatisch", "Nur von Hand", NULL};
 enum { BEIDE = 3, NUR_C64 = 1, NUR_PS1 = 2 };
 static const struct { const char *name, *info; int *wert; const char *const *w; int fuer; } EIN[] = { // neue nur hinten anfuegen, die Reihenfolge steht so in der Datei
   {"Bildformat", "Wie das Bild auf den Fernseher passt", &ein.format, W_FORMAT, BEIDE}, {"Bildrand", "Der farbige Rahmen um das Spielfeld", &ein.crop, W_CROP, NUR_C64},
   {"Röhren-Zeilen", "Feine dunkle Zeilen wie auf einem alten Fernseher", &ein.scan, W_AN, BEIDE}, {"Farben", "Farbpalette des C64", &ein.farben, W_FARBEN, NUR_C64},
   {"C64-Modell", "Europäische Spiele brauchen PAL, amerikanische NTSC", &ein.modell, W_MODELL, NUR_C64}, {"Soundchip", "Klang des SID", &ein.sid, W_SID, NUR_C64},
   {"Controller 1 steckt in", "Die meisten Spiele nutzen Anschluss 2", &ein.port, W_PORT, NUR_C64}, {"Dauerfeuer", "Gedrückte Kreuz-Taste schießt von selbst weiter", &ein.turbo, W_AN, NUR_C64}, {"Laden von Diskette und Kassette", "Schnell spult die Ladezeit vor", &ein.laut, W_LADEN, NUR_C64},
-  {"Controller-Art", "Digital passt immer, Analog für Spiele mit Stick-Steuerung", &ein.pad, W_PAD, NUR_PS1}, {"3D-Auflösung", "Doppelt so feine 3D-Grafik, braucht mehr Leistung", &ein.hoch, W_HOCH, NUR_PS1}, {"CD-Laufwerk", "Turbo lädt schneller, manche Spiele stürzen dann ab", &ein.cd, W_CD, NUR_PS1}};
+  {"Controller-Art", "Digital passt immer, Analog für Spiele mit Stick-Steuerung", &ein.pad, W_PAD, NUR_PS1}, {"3D-Auflösung", "Doppelt so feine 3D-Grafik, braucht mehr Leistung", &ein.hoch, W_HOCH, NUR_PS1}, {"CD-Laufwerk", "Turbo lädt schneller, manche Spiele stürzen dann ab", &ein.cd, W_CD, NUR_PS1}, {"Updates", "Neue Versionen beim Start laden und einbauen", &ein.upd, W_UPD, BEIDE}};
 enum { EIN_N = sizeof EIN / sizeof *EIN };
 static void ein_anwenden(void) {
   static const char *const crop[] = {"disabled", "small", "maximum"}, *const mod[] = {"C64 PAL auto", "C64 PAL", "C64 NTSC", "C64C PAL"}, *const sid[] = {"default", "6581", "8580"}, *const pal[] = {"colodore", "pepto-pal", "community-colors", "palette_C64_green"};
@@ -426,8 +426,8 @@ static void r_handy(void) {
 }
 static void r_einstellungen(void) {
   int idx[EIN_N], k = 0, von; for (int i = 0; i < EIN_N; i++) if (EIN[i].fuer & (sys == PS1 ? NUR_PS1 : NUR_C64)) idx[k++] = i;
-  int n = k + 1; blaettern(n, &wahl[3]); rollen(n, &wahl[3], &von); int w = wahl[3];
-  for (int i = von; i < n && i < von + ZEILEN; i++) { int y = OBEN - 84 + (i - von) * 92; if (i == k) zeile(i, y, i == w, "App beenden", "Zurück zum Homebrew-Menü", "", 0); else { char r[80]; int q = idx[i]; snprintf(r, sizeof r, "‹ %s ›", EIN[q].w[*EIN[q].wert]); zeile(i, y, i == w, EIN[q].name, EIN[q].info, r, C_ORANGE); } } leiste(n, von); karte();
+  int n = k + 2; blaettern(n, &wahl[3]); rollen(n, &wahl[3], &von); int w = wahl[3];
+  for (int i = von; i < n && i < von + ZEILEN; i++) { int y = OBEN - 84 + (i - von) * 92; if (i == k) { char ut[300]; int us = update_stand(ut, sizeof ut); zeile(i, y, i == w, "Nach Updates suchen", us ? ut : "Installiert ist Version " FOX_VERSION, us == 3 ? "Fertig" : "", C_GUT); } else if (i == k + 1) zeile(i, y, i == w, "App beenden", "Zurück zum Homebrew-Menü", "", 0); else { char r[80]; int q = idx[i]; snprintf(r, sizeof r, "‹ %s ›", EIN[q].w[*EIN[q].wert]); zeile(i, y, i == w, EIN[q].name, EIN[q].info, r, C_ORANGE); } } leiste(n, von); karte();
   text(1204, 284, "Steuerung im Spiel", 34, 1, C_TEXT, 0); static const char *const T64[][2] = {{"x", "Feuer"}, {"o", "Joystick hoch (springen)"}, {"q", "Leertaste"}, {"d", "Bildschirm-Tastatur"}, {"R1", "F1"}, {"L1", "RUN/STOP"}, {"L2", "Joystick-Anschluss tauschen"}, {"R2", "Vorspulen (halten)"}, {"L3", "F7"}, {"R3", "RETURN"}, {"OPTIONS", "Pause und Spielstände"}, {0}};
   static const char *const TP[][2] = {{"x", "wie auf der PS1, alle Tasten"}, {"OPTIONS", "START"}, {"L3", "SELECT"}, {"R3", "Vorspulen (halten)"}, {"Touchpad", "Pause und Spielstände"}, {0}}, *const TA[][2] = {{"x", "wie auf der PS1, alle Tasten"}, {"OPTIONS", "START"}, {"L3", "und R3 zusammen: SELECT"}, {"Touchpad", "Pause und Spielstände"}, {0}};
   const char *const (*t)[2] = sys == C64 ? T64 : ein.pad ? TA : TP; int i = 0;
@@ -435,7 +435,7 @@ static void r_einstellungen(void) {
   if (sys == PS1) { static Uint32 zeit; static bool bios; if (!zeit || SDL_GetTicks() - zeit > 3000) { zeit = SDL_GetTicks() + 1; bios = kern_bios(); } absatz(1204, 640, 580, bios ? "Eigenes BIOS gefunden, es wird benutzt." : "Läuft ohne BIOS mit eingebautem Ersatz. Falls ein Spiel nicht startet, leg dein eigenes BIOS (scph….bin) in den Ordner „system“.", 25, C_MATT); absatz(1204, 800, 580, "Jedes Spiel hat seine eigene Speicherkarte.", 25, C_MATT); }
   text(1204, 920, sys == PS1 ? "Version " FOX_VERSION ", Kern: PCSX-ReARMed" : "Version " FOX_VERSION ", Kern: VICE", 23, 0, C_MATT, 0);
   hilfe((const char *const[]){"x", "Ändern", "L1", "", "R1", "Bereich wechseln", NULL});
-  int d = DR(RECHTS | KREUZ) ? 1 : DR(LINKS) ? -1 : 0; if (w == k) { if (DR(KREUZ)) ende = true; } else if (d) { int q = idx[w], z = anzahl(EIN[q].w); *EIN[q].wert = (*EIN[q].wert + d + z) % z; ein_sichern(); }
+  int d = DR(RECHTS | KREUZ) ? 1 : DR(LINKS) ? -1 : 0; if (w == k) { if (DR(KREUZ)) update_suchen(true); } else if (w == k + 1) { if (DR(KREUZ)) ende = true; } else if (d) { int q = idx[w], z = anzahl(EIN[q].w); *EIN[q].wert = (*EIN[q].wert + d + z) % z; ein_sichern(); }
 }
 static bool frage_ende;
 static void umschalten(void) { sys = sys == PS1 ? C64 : PS1; ein_sichern(); memset(wahl, 0, sizeof wahl); filter[0] = filter[1] = 0; cb_von[0] = vorschau_von[0] = 0; vorschau_von[0] = 1; vorschau_von[1] = 0; netz_status_weg(); bib_einlesen(); }
@@ -445,6 +445,8 @@ static void menue(void) {
   unsigned merk = neu_gedrueckt; if (frage_ende) neu_gedrueckt = 0;
   if (DR(J(L))) { reiter = (reiter + 3) % 4; neu_gedrueckt = 0; } else if (DR(J(R))) { reiter = (reiter + 1) % 4; neu_gedrueckt = 0; }
   kopf(); int vorher = reiter; if (DR(KREIS)) { if (reiter == 0) frage_ende = true; else reiter = 0; neu_gedrueckt = 0; merk = 0; }
+  static int us_alt; char ut[300]; int us = update_stand(ut, sizeof ut); if (us != us_alt) { us_alt = us; if (us == 3 || (us == 2 && strstr(ut, "geladen"))) melde(ut); }
+  if (us == 3) { int b = breite("Update fertig, bitte App neu starten", 24, 1) + 40; rund(B - 96 - b, 988, b, 46, 23, C_GUT, 255); text(B - 76 - b, 1019, "Update fertig, bitte App neu starten", 24, 1, 0xFF0B2A18, 0); }
   switch (vorher) { case 0: r_spiele(); break; case 1: r_laden(); break; case 2: r_handy(); break; default: r_einstellungen(); }
   if (frage_ende) { neu_gedrueckt = merk; kasten(0, 0, B, H, 0xFF06060F, 180); rund(610, 400, 700, 250, 28, 0xFF15152B, 255); mitte(960, 485, "Fox Emulator beenden?", 40, 1, C_TEXT); int x = taste(730, 575, "x"); x = text(x + 12, 584, "Beenden", 28, 0, C_TEXT, 0); x = taste(x + 60, 575, "o"); text(x + 12, 584, "Hier bleiben", 28, 0, C_TEXT, 0); if (DR(KREUZ)) ende = true; if (DR(KREIS)) frage_ende = false; }
 }
@@ -478,7 +480,7 @@ int main(int argc, char **argv) {
   if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) { SDL_AudioSpec w = {0}, h; w.freq = 48000; w.format = AUDIO_S16LSB; w.channels = 2; w.samples = 512; ton_dev = SDL_OpenAudioDevice(NULL, 0, &w, &h, 0); if (ton_dev) SDL_PauseAudioDevice(ton_dev, 0); }
   if (!ton_dev) log_zeile("Ton: %s", SDL_GetError());
 #endif
-  pads_finden(); ein_lesen(); kern_start(); ein_anwenden(); bib_einlesen(); netz_start(); web_start(); log_zeile("%d Spiele, %d Controller", spiele_n, pad_zahl);
+  pads_finden(); ein_lesen(); kern_start(); ein_anwenden(); bib_einlesen(); netz_start(); web_start(); if (!ein.upd) update_suchen(false); log_zeile("%d Spiele, %d Controller", spiele_n, pad_zahl);
 #ifndef FOX_TEST
   SDL_Delay(700);
 #endif

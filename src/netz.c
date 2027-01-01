@@ -183,13 +183,14 @@ void netz_neu_laden(void) {
   if (los && !faden(laden_thread, NULL)) { netz_sperren(); laedt = false; netz_freigeben(); }
 }
 typedef struct { FILE *f; EVP_MD_CTX *h; int64_t n; char kopf[16]; } Strom;
+char *netz_text(const char *url, char *f, size_t fn) { Puffer p; return holen(url, &p, 1 << 20, f, fn) ? p.d : NULL; }
 static size_t rein_datei(char *d, size_t g, size_t c, void *u) { Strom *s = u; size_t n = g * c; if (s->n < 16) memcpy(s->kopf + s->n, d, n < (size_t)(16 - s->n) ? n : (size_t)(16 - s->n)); s->n += n; if (s->n > MAX_DATEI) return 0; EVP_DigestUpdate(s->h, d, n); return fwrite(d, 1, n, s->f); }
 // Laedt direkt auf die Platte. Prueft Pruefsumme und dass keine Fehlerseite kam
-static bool holen_datei(const char *url, const char *ziel, const char *sha, char *fehler, size_t fn) {
+static bool holen_datei2(const char *url, const char *ziel, const char *sha, char *fehler, size_t fn, bool zeigen) {
   char t[PFAD + 8]; snprintf(t, sizeof t, "%s.lade", ziel); Strom s = {fopen(t, "wb"), EVP_MD_CTX_new(), 0, ""}; CURL *c = curl_easy_init(); bool ok = false;
   if (!s.f) snprintf(fehler, fn, "Speichern ging nicht. Ist noch Platz frei?");
   else if (c && s.h) {
-    EVP_DigestInit_ex(s.h, EVP_sha256(), NULL); einstellen(c, url); curl_easy_setopt(c, CURLOPT_WRITEFUNCTION, rein_datei); curl_easy_setopt(c, CURLOPT_WRITEDATA, &s); curl_easy_setopt(c, CURLOPT_NOPROGRESS, 0L); curl_easy_setopt(c, CURLOPT_XFERINFOFUNCTION, fortschritt);
+    EVP_DigestInit_ex(s.h, EVP_sha256(), NULL); einstellen(c, url); curl_easy_setopt(c, CURLOPT_WRITEFUNCTION, rein_datei); curl_easy_setopt(c, CURLOPT_WRITEDATA, &s); if (zeigen) { curl_easy_setopt(c, CURLOPT_NOPROGRESS, 0L); curl_easy_setopt(c, CURLOPT_XFERINFOFUNCTION, fortschritt); }
     CURLcode r = curl_easy_perform(c); long code = 0; curl_easy_getinfo(c, CURLINFO_RESPONSE_CODE, &code); bool voll = ferror(s.f); if (fclose(s.f)) voll = true; s.f = NULL; unsigned char h[EVP_MAX_MD_SIZE]; unsigned n = 0; char x[65] = ""; EVP_DigestFinal_ex(s.h, h, &n); for (unsigned i = 0; i < n && i < 32; i++) sprintf(x + i * 2, "%02x", h[i]);
     if (voll || r == CURLE_WRITE_ERROR) snprintf(fehler, fn, "Speichern ging nicht. Ist noch Platz frei?"); else if (r != CURLE_OK || !s.n) fehlertext(r, code, fehler, fn);
     else if (strlen(sha) == 64 && strcasecmp(x, sha)) snprintf(fehler, fn, "Prüfsumme stimmt nicht, Datei verworfen");
@@ -199,6 +200,8 @@ static bool holen_datei(const char *url, const char *ziel, const char *sha, char
   } else snprintf(fehler, fn, "Netzwerk nicht verfügbar");
   if (s.f) fclose(s.f); EVP_MD_CTX_free(s.h); if (c) curl_easy_cleanup(c); if (!ok) unlink(t); return ok;
 }
+static bool holen_datei(const char *url, const char *ziel, const char *sha, char *f, size_t fn) { return holen_datei2(url, ziel, sha, f, fn, true); }
+bool netz_datei(const char *url, const char *ziel, const char *sha, char *f, size_t fn) { return holen_datei2(url, ziel, sha, f, fn, false); }
 // Eine CUE nennt die BIN-Dateien der CD, die liegen daneben
 static bool cue_teile(const char *url, const char *cue, char *f, size_t fn) {
   char *d = datei_lesen(cue, NULL); if (!d) return false; bool ok = true;

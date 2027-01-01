@@ -1,11 +1,13 @@
-Fox Emulator PS5 2.1 - C64 und PS1 auf der PS5 (Jailbreak nötig). Design by Mr.Fox
+Fox Emulator PS5 2.2 - C64 und PS1 auf der PS5 (Jailbreak nötig). Design by Mr.Fox
 
 INSTALLIEREN
 1. Den ganzen Ordner "FoxEmulatorPS5" per FTP (z. B. mit Fox PS5) nach /data/homebrew/ kopieren.
    Danach gibt es /data/homebrew/FoxEmulatorPS5/eboot.elf
 2. Den Homebrew-Starter "websrv" auf der PS5 starten und dort "Fox Emulator PS5" auswählen.
    Als einzelner Payload an Port 9021 bekommt die App kein Bild.
-AKTUALISIEREN: Ordner einfach überschreiben. Spiele und Spielstände bleiben erhalten.
+AKTUALISIEREN: Die App holt neue Versionen beim Start selbst, danach einmal neu starten. In den Einstellungen abschaltbar.
+  Von Hand: Ordner einfach überschreiben. Spiele und Spielstände bleiben erhalten.
+  Macht eine neue Version Ärger: eboot.elf löschen und eboot.alt in eboot.elf umbenennen.
 
 UMSCHALTEN: Im Menü OPTIONS drücken, dann wechselt die App zwischen C64 und PS1.
 
