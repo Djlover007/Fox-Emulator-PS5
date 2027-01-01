@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stddef.h>
-#define FOX_VERSION "2.6"
+#define FOX_VERSION "2.7"
 #define APP_NAME "Fox Emulator PS5"
 #define PFAD 1024
 
@@ -90,6 +90,12 @@ bool web_adresse(char *out, size_t n);  // volle Adresse mit Schluessel
 bool web_spielwunsch(char *pfad, size_t n); // vom Handy: dieses Spiel starten
 bool web_neu(void);                  // es kam eine Datei an
 bool web_verbunden(void);
+
+// --- Kachel auf dem Startbildschirm (kachel.c) ---
+#define KACHEL_ID "FOXE00001"
+void kachel_start(void); void kachel_anlegen(void); bool kachel_da(void);
+int kachel_stand(char *t, size_t n); // 1 laeuft, 2 fertig, 3 Fehler
+int websrv_fragen(const char *weg, char *antwort, size_t n, int sekunden);
 
 // --- PS2 ueber PS5SX2 (ps2.c) ---
 const char *ps2_wurzel(void); bool ps2_installiert(void);

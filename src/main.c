@@ -510,8 +510,8 @@ static void r_handy(void) {
 }
 static void r_einstellungen(void) {
   int idx[EIN_N], k = 0, von; for (int i = 0; i < EIN_N; i++) if (EIN[i].fuer & (sys == PS2 ? NUR_PS2 : sys == PS1 ? NUR_PS1 : NUR_C64)) idx[k++] = i;
-  int n = k + 2; blaettern(n, &wahl[3]); rollen(n, &wahl[3], &von); int w = wahl[3];
-  for (int i = von; i < n && i < von + ZEILEN; i++) { int y = OBEN - 84 + (i - von) * 92; if (i == k) { char ut[300]; int us = update_stand(ut, sizeof ut); zeile(i, y, i == w, "Nach Updates suchen", us ? ut : "Installiert ist Version " FOX_VERSION, us == 3 ? "Fertig" : "", C_GUT); } else if (i == k + 1) zeile(i, y, i == w, "App beenden", "Zurück zum Homebrew-Menü", "", 0); else { char r[80]; int q = idx[i]; snprintf(r, sizeof r, "‹ %s ›", EIN[q].w[*EIN[q].wert]); zeile(i, y, i == w, EIN[q].name, EIN[q].info, r, C_ORANGE); } } leiste(n, von); karte();
+  int n = k + 3, ka = k++; blaettern(n, &wahl[3]); rollen(n, &wahl[3], &von); int w = wahl[3];
+  for (int i = von; i < n && i < von + ZEILEN; i++) { int y = OBEN - 84 + (i - von) * 92; if (i == ka) { char kt[300]; int ks = kachel_stand(kt, sizeof kt); static Uint32 kz; static bool kd; if (!kz || SDL_GetTicks() - kz > 3000) { kz = SDL_GetTicks() + 1; kd = kachel_da(); } zeile(i, y, i == w, "Auf den Startbildschirm", ks ? kt : kd ? "Die Kachel ist schon da. Kreuz legt sie neu an" : "Legt eine Kachel mit Fox-Symbol an", ks == 2 || (!ks && kd) ? "Fertig" : "", C_GUT); } else if (i == k) { char ut[300]; int us = update_stand(ut, sizeof ut); zeile(i, y, i == w, "Nach Updates suchen", us ? ut : "Installiert ist Version " FOX_VERSION, us == 3 ? "Fertig" : "", C_GUT); } else if (i == k + 1) zeile(i, y, i == w, "App beenden", "Zurück zum Homebrew-Menü", "", 0); else { char r[80]; int q = idx[i]; snprintf(r, sizeof r, "‹ %s ›", EIN[q].w[*EIN[q].wert]); zeile(i, y, i == w, EIN[q].name, EIN[q].info, r, C_ORANGE); } } leiste(n, von); karte();
   text(1204, 284, sys == PS2 ? "PS2-Spiele" : "Steuerung im Spiel", 34, 1, C_TEXT, 0); static const char *const T64[][2] = {{"x", "Feuer"}, {"o", "Joystick hoch (springen)"}, {"q", "Leertaste"}, {"d", "Bildschirm-Tastatur"}, {"R1", "F1"}, {"L1", "RUN/STOP"}, {"L2", "Joystick-Anschluss tauschen"}, {"R2", "Vorspulen (halten)"}, {"L3", "F7"}, {"R3", "RETURN"}, {"OPTIONS", "Pause und Spielstände"}, {0}};
   static const char *const TP[][2] = {{"x", "wie auf der PS1, alle Tasten"}, {"OPTIONS", "START"}, {"L3", "SELECT"}, {"R3", "Vorspulen (halten)"}, {"Touchpad", "Pause und Spielstände"}, {0}}, *const TA[][2] = {{"x", "wie auf der PS1, alle Tasten"}, {"OPTIONS", "START"}, {"L3", "und R3 zusammen: SELECT"}, {"Touchpad", "Pause und Spielstände"}, {0}};
   const char *const (*t)[2] = sys == C64 ? T64 : ein.pad ? TA : TP; int i = 0;
@@ -519,7 +519,7 @@ static void r_einstellungen(void) {
   if (sys == PS1) { static Uint32 zeit; static bool bios; if (!zeit || SDL_GetTicks() - zeit > 3000) { zeit = SDL_GetTicks() + 1; bios = kern_bios(); } absatz(1204, 640, 580, bios ? "Eigenes BIOS gefunden, es wird benutzt." : "Läuft ohne BIOS mit eingebautem Ersatz. Falls ein Spiel nicht startet, leg dein eigenes BIOS (scph….bin) in den Ordner „system“.", 25, C_MATT); absatz(1204, 800, 580, "Jedes Spiel hat seine eigene Speicherkarte.", 25, C_MATT); }
   text(1204, 920, sys == PS2 ? "Version " FOX_VERSION ", PS2 über PS5SX2" : sys == PS1 ? "Version " FOX_VERSION ", Kern: PCSX-ReARMed" : "Version " FOX_VERSION ", Kern: VICE", 23, 0, C_MATT, 0);
   hilfe((const char *const[]){"x", "Ändern", "L1", "", "R1", "Bereich wechseln", NULL});
-  int d = DR(RECHTS | KREUZ) ? 1 : DR(LINKS) ? -1 : 0; if (w == k) { if (DR(KREUZ)) update_suchen(true); } else if (w == k + 1) { if (DR(KREUZ)) ende = true; } else if (d) { int q = idx[w], z = anzahl(EIN[q].w); *EIN[q].wert = (*EIN[q].wert + d + z) % z; ein_sichern(); }
+  int d = DR(RECHTS | KREUZ) ? 1 : DR(LINKS) ? -1 : 0; if (w == ka) { if (DR(KREUZ)) kachel_anlegen(); } else if (w == k) { if (DR(KREUZ)) update_suchen(true); } else if (w == k + 1) { if (DR(KREUZ)) ende = true; } else if (d) { int q = idx[w], z = anzahl(EIN[q].w); *EIN[q].wert = (*EIN[q].wert + d + z) % z; ein_sichern(); }
 }
 static bool frage_ende;
 static void umschalten(void) { sys = (sys + 1) % SYS_N; ein_sichern(); memset(wahl, 0, sizeof wahl); filter[0] = filter[1] = 0; cb_von[0] = vorschau_von[0] = 0; vorschau_von[0] = 1; vorschau_von[1] = 0; netz_status_weg(); bib_einlesen(); }
@@ -529,6 +529,7 @@ static void menue(void) {
   unsigned merk = neu_gedrueckt; if (frage_ende) neu_gedrueckt = 0;
   if (DR(J(L))) { reiter = (reiter + 3) % 4; neu_gedrueckt = 0; } else if (DR(J(R))) { reiter = (reiter + 1) % 4; neu_gedrueckt = 0; }
   kopf(); int vorher = reiter; if (DR(KREIS)) { if (reiter == 0) frage_ende = true; else reiter = 0; neu_gedrueckt = 0; merk = 0; }
+  static int ks_alt; char kt[300]; int ks = kachel_stand(kt, sizeof kt); if (ks != ks_alt) { ks_alt = ks; if (ks > 1) melde(kt); }
   static int us_alt; char ut[300]; int us = update_stand(ut, sizeof ut); if (us != us_alt) { us_alt = us; if (us == 3 || (us == 2 && strstr(ut, "geladen"))) melde(ut); }
   if (us == 3) { int b = breite("Update fertig, bitte App neu starten", 24, 1) + 40; rund(B - 96 - b, 988, b, 46, 23, C_GUT, 255); text(B - 76 - b, 1019, "Update fertig, bitte App neu starten", 24, 1, 0xFF0B2A18, 0); }
   switch (vorher) { case 0: r_spiele(); break; case 1: r_laden(); break; case 2: r_handy(); break; default: r_einstellungen(); }
@@ -564,7 +565,7 @@ int main(int argc, char **argv) {
   if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) { SDL_AudioSpec w = {0}, h; w.freq = 48000; w.format = AUDIO_S16LSB; w.channels = 2; w.samples = 512; ton_dev = SDL_OpenAudioDevice(NULL, 0, &w, &h, 0); if (ton_dev) SDL_PauseAudioDevice(ton_dev, 0); }
   if (!ton_dev) log_zeile("Ton: %s", SDL_GetError());
 #endif
-  pads_finden(); ein_lesen(); kern_start(); ein_anwenden(); bib_einlesen(); netz_start(); web_start(); if (!ein.upd) update_suchen(false); log_zeile("%d Spiele, %d Controller", spiele_n, pad_zahl);
+  pads_finden(); ein_lesen(); kern_start(); ein_anwenden(); bib_einlesen(); netz_start(); web_start(); kachel_start(); if (!ein.upd) update_suchen(false); log_zeile("%d Spiele, %d Controller", spiele_n, pad_zahl);
 #ifndef FOX_TEST
   SDL_Delay(700);
 #endif

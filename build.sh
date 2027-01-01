@@ -16,8 +16,11 @@ if [ ! -f "$K" ]; then
   rm -f "$K"; find "$VICE/build-$ZIEL" -name '*.o' -print0 | xargs -0 "$AR" rcs "$K"
 fi
 P1=build/ps1kern-$([ "$ZIEL" = ps5 ] && echo ps5 || echo test).o; [ -f "$P1" ] || ./ps1kern.sh $([ "$ZIEL" = ps5 ] && echo ps5 || echo test)
+if [ "$ZIEL" = ps5 ]; then # Helfer fuer die Kachel auf dem Startbildschirm, steckt im Programm
+  $CC -O2 -Wall -Wno-misleading-indentation -DKACHEL_ID="\"$(grep -oP '#define KACHEL_ID "\K[^"]+' src/fox.h)\"" -o "$O/kachel.elf" src/kachel_ps5.c -lSceIpmi -lSceAppInstUtil; $S/bin/prospero-strip "$O/kachel.elf"
+else echo test > "$O/kachel.elf"; fi
 python3 gen.py "$O" "$CA"
-for f in src/main.c src/bib.c src/kern.c src/netz.c src/web.c src/cheat.c src/codes.c src/ps2.c src/archiv.c src/update.c vendor/cJSON.c vendor/qrcodegen.c; do
+for f in src/main.c src/bib.c src/kern.c src/netz.c src/web.c src/cheat.c src/codes.c src/ps2.c src/kachel.c src/archiv.c src/update.c vendor/cJSON.c vendor/qrcodegen.c; do
   $CC -O2 -g0 -Wall -Wextra -Wno-misleading-indentation -Wno-format-truncation -Wno-unused-parameter -std=gnu11 $CF -Isrc -Ivendor -I"$VICE/libretro-common/include" -c "$f" -o "$O/$(basename "$f" .c).o"
 done
 [ "$ZIEL" != ps5 ] || $CC -O2 -c src/ps5.c -o "$O/ps5.o"

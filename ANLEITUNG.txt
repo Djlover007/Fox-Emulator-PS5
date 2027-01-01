@@ -1,4 +1,4 @@
-Fox Emulator PS5 2.6 - C64 und PS1 auf der PS5 (Jailbreak nötig). Design by Mr.Fox
+Fox Emulator PS5 2.7 - C64 und PS1 auf der PS5 (Jailbreak nötig). Design by Mr.Fox
 
 INSTALLIEREN
 1. Den ganzen Ordner "FoxEmulatorPS5" per FTP (z. B. mit Fox PS5) nach /data/homebrew/ kopieren.
@@ -45,3 +45,8 @@ PS2-Spiele
   Auf USB geht der Ordner "games".
 - Kreuz startet das Spiel in PS5SX2. Fox Emulator wird dabei beendet.
 - Klappt der Start nicht, öffne PS5SX2 innerhalb von 10 Minuten selbst, dann startet das Spiel dort.
+
+Fox auf dem Startbildschirm
+- Einstellungen, "Auf den Startbildschirm". Danach liegt dort eine Kachel mit dem Fox-Symbol.
+- Nach jedem Neustart der PS5 erst den Jailbreak machen und websrv laden, dann die Kachel drücken.
+- Die App danach nicht in einen anderen Ordner verschieben, sonst die Kachel neu anlegen.

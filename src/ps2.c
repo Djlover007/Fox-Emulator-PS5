@@ -1,20 +1,13 @@
 // PS2: Die Spiele laufen in der eigenen App PS5SX2 (PCSX2 fuer die PS5). Fox Emulator verwaltet sie und startet sie dort.
 #include "fox.h"
-#include <arpa/inet.h>
-#include <netinet/in.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
-#include <sys/socket.h>
 #include <sys/stat.h>
-#include <sys/time.h>
 #include <time.h>
 #include <unistd.h>
 #define TITEL "PPSA99203"
-#ifndef MSG_NOSIGNAL
-#define MSG_NOSIGNAL 0
-#endif
 static bool ordner_da(const char *p) { struct stat s; return stat(p, &s) == 0 && S_ISDIR(s.st_mode); }
 const char *ps2_wurzel(void) { // gemeinsamer Ordner mit PS5SX2
 #ifdef FOX_TEST
@@ -70,17 +63,7 @@ bool ps2_starten(const char *spiel, char *msg, size_t n) {
   if (!ps2_installiert()) { snprintf(msg, n, "PS5SX2 ist noch nicht installiert"); return false; }
   char o[PFAD + 32], z[PFAD + 64]; snprintf(o, sizeof o, "%s/logs", ps2_wurzel()); ordner_anlegen(o); snprintf(z, sizeof z, "%s/disc-launch.txt", o); snprintf(o, sizeof o, "%s\n", spiel);
   if (!datei_schreiben(z, o, strlen(o))) { snprintf(msg, n, "Die Startdatei für PS5SX2 ließ sich nicht schreiben"); return false; }
-  int port = 8080;
-#ifdef FOX_TEST
-  if (getenv("FOX_WEBSRV")) port = atoi(getenv("FOX_WEBSRV"));
-#endif
-  int s = socket(AF_INET, SOCK_STREAM, 0); struct sockaddr_in a; memset(&a, 0, sizeof a); a.sin_family = AF_INET; a.sin_port = htons((uint16_t)port); a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-#ifdef __FreeBSD__
-  a.sin_len = sizeof a;
-#endif
-  struct timeval tv = {8, 0}; bool ok = false; char r[64] = "";
-  if (s >= 0) { setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof tv); setsockopt(s, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof tv); static const char Q[] = "GET /launch?titleId=" TITEL " HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n";
-    if (!connect(s, (struct sockaddr *)&a, sizeof a) && send(s, Q, sizeof Q - 1, MSG_NOSIGNAL) == (ssize_t)sizeof Q - 1) { ssize_t g = recv(s, r, sizeof r - 1, 0); r[g > 0 ? g : 0] = 0; ok = strstr(r, " 200") != NULL; } close(s); }
+  char r[256]; bool ok = websrv_fragen("/launch?titleId=" TITEL, r, sizeof r, 8) == 200;
   log_zeile("ps2: %s, websrv: %.12s", spiel, *r ? r : "keine Antwort");
   snprintf(msg, n, ok ? "PS5SX2 startet …" : "Öffne PS5SX2 jetzt selbst, dein Spiel startet dort von allein"); return ok;
 }

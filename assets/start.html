@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fox Emulator PS5</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:40px;color:#f4f4fb;font-family:system-ui,sans-serif;text-align:center;background:radial-gradient(circle at 15% 10%,#4a2a45,transparent 45%),linear-gradient(#22224e,#0c0c1a)}
+img{width:260px;height:260px}
+h1{font-size:54px}
+.by{font-size:24px;color:#b4b4cc}
+.r{display:flex;width:420px;height:8px;border-radius:4px;overflow:hidden}.r i{flex:1}
+#t{font-size:30px;min-height:84px;max-width:900px;line-height:1.4}
+button{font:inherit;font-size:28px;font-weight:700;padding:18px 44px;border:0;border-radius:36px;background:#ff8c2a;color:#1d0d00}
+button:focus{outline:5px solid #fff;outline-offset:4px}
+[hidden]{display:none}
+</style></head><body>
+<img src="sce_sys/icon0.png" alt=""><h1>Fox Emulator PS5</h1><p class="by">Design by Mr.Fox</p>
+<div class="r"><i style="background:#e5483c"></i><i style="background:#ff8c2a"></i><i style="background:#f2d33c"></i><i style="background:#4caf50"></i><i style="background:#3b7ee0"></i></div>
+<p id="t" role="status">Wird gestartet …</p><button id="b" hidden>Starten</button>
+<script>
+const t=document.getElementById('t'),b=document.getElementById('b'),ordner=decodeURIComponent(location.pathname).replace(/^\/fs/,'').replace(/\/[^/]*$/,'');
+const zeig=(s,k)=>{t.textContent=s;b.hidden=!k;if(k){b.textContent=k;b.focus()}};
+// Laeuft die App schon, wuerde ein neuer Start das laufende Spiel beenden
+const laeuft=()=>Promise.race([fetch('http://127.0.0.1:6464/',{mode:'no-cors'}).then(()=>true,()=>false),new Promise(r=>setTimeout(()=>r(true),1500))]);
+async function los(){zeig('Wird gestartet …');
+  try{const r=await fetch('/hbldr?'+new URLSearchParams({pipe:0,daemon:0,path:ordner+'/eboot.elf',cwd:ordner,env:'FOXC64_HOME='+ordner}));
+    r.ok?zeig('Fox Emulator läuft. Wenn du fertig bist, kannst du ihn hier wieder starten.','Noch mal starten'):zeig('Das hat nicht geklappt. Liegt die App noch in '+ordner+'?','Noch mal versuchen')}
+  catch(e){zeig('websrv antwortet nicht. Lade es nach dem Jailbreak neu.','Noch mal versuchen')}}
+b.onclick=los;
+laeuft().then(j=>j?zeig('Fox Emulator läuft schon. Mit der PS-Taste kommst du zurück zum Spiel. Ein Neustart beendet es.','Neu starten'):los());
+</script></body></html>
