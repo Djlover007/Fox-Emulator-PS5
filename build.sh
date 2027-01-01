@@ -15,10 +15,12 @@ if [ ! -f "$K" ]; then
   make -C "$VICE" -j"$(nproc)" platform=unix EMUTYPE=x64sc OBJDIR=build-$ZIEL CC="$CC" CXX="$CXX" > "$O/kern.log" 2>&1 || { tail -30 "$O/kern.log"; exit 1; }
   rm -f "$K"; find "$VICE/build-$ZIEL" -name '*.o' -print0 | xargs -0 "$AR" rcs "$K"
 fi
+P1=build/ps1kern-$([ "$ZIEL" = ps5 ] && echo ps5 || echo test).o; [ -f "$P1" ] || ./ps1kern.sh $([ "$ZIEL" = ps5 ] && echo ps5 || echo test)
 python3 gen.py "$O" "$CA"
 for f in src/main.c src/bib.c src/kern.c src/netz.c src/web.c src/cheat.c src/archiv.c vendor/cJSON.c vendor/qrcodegen.c; do
   $CC -O2 -g0 -Wall -Wextra -Wno-misleading-indentation -Wno-format-truncation -Wno-unused-parameter -std=gnu11 $CF -Isrc -Ivendor -I"$VICE/libretro-common/include" -c "$f" -o "$O/$(basename "$f" .c).o"
 done
+[ "$ZIEL" != ps5 ] || $CC -O2 -c src/ps5.c -o "$O/ps5.o"
 $CC -c "$O/daten.s" -o "$O/daten.o"
-$CXX -o "$O/foxc64.elf" "$O"/*.o "$K" $LF
+$CXX -o "$O/foxc64.elf" "$O"/*.o "$P1" "$K" $LF
 ls -la "$O/foxc64.elf"

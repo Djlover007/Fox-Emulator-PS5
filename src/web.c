@@ -11,6 +11,7 @@
 #include <string.h>
 #include <strings.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <sys/time.h>
 #include <time.h>
 #include <unistd.h>
@@ -41,21 +42,26 @@ static bool erlaubter_pfad(const char *p) {  // nur Spiele aus dem App-Ordner
   char w[PFAD + 16]; snprintf(w, sizeof w, "%s/spiele/", basis); return !strncmp(p, w, strlen(w)) && !strstr(p, "/../") && bib_endung_ok(p) && datei_da(p);
 }
 #include <dirent.h>
+static void liste_ordner(cJSON *arr, const char *o, const char *anzeige, int y, int tiefe) {
+  DIR *d = opendir(o); if (!d) return; bool cue = false, m3u = false; struct dirent *e;
+  if (y == PS1) { while ((e = readdir(d))) { const char *x = strrchr(e->d_name, '.'); if (!x || *e->d_name == '.') continue; cue |= !strcasecmp(x, ".cue"); m3u |= tiefe && !strcasecmp(x, ".m3u"); } rewinddir(d); }
+  while ((e = readdir(d))) { if (e->d_name[0] == '.') continue; char p[PFAD + 400]; snprintf(p, sizeof p, "%s/%s", o, e->d_name); struct stat st; if (stat(p, &st)) continue;
+    if (S_ISDIR(st.st_mode)) { if (y == PS1 && tiefe < 2) liste_ordner(arr, p, anzeige, y, tiefe + 1); continue; }
+    const char *x = strrchr(e->d_name, '.'); int k = bib_system(e->d_name); if (k < 0 || (k != y && k != SYS_N) || (m3u && strcasecmp(x, ".m3u")) || (cue && (!strcasecmp(x, ".bin") || !strcasecmp(x, ".img")))) continue;
+    cJSON *q = cJSON_CreateObject(); cJSON_AddStringToObject(q, "name", tiefe ? basisname(o) : e->d_name); cJSON_AddStringToObject(q, "ordner", anzeige); cJSON_AddStringToObject(q, "pfad", p); cJSON_AddItemToArray(arr, q); }
+  closedir(d);
+}
 static void liste(cJSON *arr) {
-  static const char *const O[] = {"Disketten", "Kassetten", "Module", "Programme", "Archive", "Demos"};
-  for (int i = 0; i < 6; i++) { char o[PFAD + 64]; snprintf(o, sizeof o, "%s/spiele/%s", basis, O[i]); DIR *d = opendir(o); if (!d) continue;
-    for (struct dirent *e; (e = readdir(d));) if (e->d_name[0] != '.' && bib_endung_ok(e->d_name)) {
-      char p[PFAD + 400]; snprintf(p, sizeof p, "%s/%s", o, e->d_name); cJSON *x = cJSON_CreateObject();
-      cJSON_AddStringToObject(x, "name", e->d_name); cJSON_AddStringToObject(x, "ordner", O[i]); cJSON_AddStringToObject(x, "pfad", p); cJSON_AddItemToArray(arr, x); }
-    closedir(d); }
+  static const char *const O[][2] = {{"Disketten", "C64, Diskette"}, {"Kassetten", "C64, Kassette"}, {"Module", "C64, Modul"}, {"Programme", "C64, Programm"}, {"Archive", "Archiv"}, {"Demos", "C64, Demo"}, {"PS1/Spiele", "PS1"}, {"PS1/Demos", "PS1, Demo"}};
+  for (int i = 0; i < 8; i++) { char o[PFAD + 64]; snprintf(o, sizeof o, "%s/spiele/%s", basis, O[i][0]); liste_ordner(arr, o, O[i][1], i < 6 ? C64 : PS1, 0); }
 }
 static void empfangen(int s, const char *name, bool demo, const char *zu, char *rest, size_t rn, long lang) {
   char z[PFAD], t[PFAD + 48], msg[400];
-  if (lang <= 0 || lang > (64L << 20)) { meldung(s, 413, false, "Die Datei ist leer oder größer als 64 MB"); return; }
+  if (lang <= 0 || lang > (bib_ist_archiv(name) || bib_system(name) == PS1 ? 1200L << 20 : 64L << 20)) { meldung(s, 413, false, "Die Datei ist leer oder zu groß (C64 bis 64 MB, PS1 bis 1,2 GB)"); return; }
   if (bib_ist_bild(name)) { // Cover: gehoert zu einem vorhandenen Spiel
     if (!erlaubter_pfad(zu)) { meldung(s, 400, false, "Bitte zuerst das Spiel schicken und dann dort auf „Cover“ tippen"); return; }
     snprintf(z, sizeof z, "%.1000s", zu); strcpy(strrchr(z, '.'), !strcasecmp(strrchr(name, '.'), ".png") ? ".png" : ".jpg");
-  } else if (!bib_zielpfad(name, demo, z, sizeof z)) { meldung(s, 415, false, "Das ist keine C64-Datei (erlaubt: D64, G64, D71, D81, T64, TAP, CRT, PRG, P00, M3U und gepackt als ZIP, 7z, RAR)"); return; }
+  } else if (!bib_zielpfad(name, demo, z, sizeof z)) { meldung(s, 415, false, "Dieses Format geht nicht (C64: D64, G64, D71, D81, T64, TAP, CRT, PRG, P00. PS1: CUE mit BIN, CHD, PBP, ISO, IMG, EXE. Gepackt: ZIP, 7z, RAR)"); return; }
   static int nr; pthread_mutex_lock(&m); int meine = ++nr; pthread_mutex_unlock(&m);
   snprintf(t, sizeof t, "%s.%d.teil", z, meine); FILE *f = fopen(t, "wb"); if (!f) { meldung(s, 500, false, "Auf der PS5 konnte nicht gespeichert werden"); return; }
   if (rn > (size_t)lang) rn = lang;
@@ -64,7 +70,7 @@ static void empfangen(int s, const char *name, bool demo, const char *zu, char *
   ok = fclose(f) == 0 && ok; if (ok) ok = rename(t, z) == 0; if (!ok) { unlink(t); meldung(s, 500, false, "Übertragung abgebrochen"); return; }
   msg[0] = 0; if (bib_ist_archiv(z)) { char h[PFAD]; bool gut = archiv_auspacken(z, z, demo, h, sizeof h, msg, sizeof msg) > 0; unlink(z); if (!gut) { meldung(s, 200, false, msg); return; } snprintf(z, sizeof z, "%s", h); }
   pthread_mutex_lock(&m); neu_da = true; pthread_mutex_unlock(&m);
-  if (*msg) {} else if (bib_ist_bild(z)) snprintf(msg, sizeof msg, "Cover gespeichert"); else snprintf(msg, sizeof msg, "%s liegt jetzt im Ordner „%s“", basisname(z), demo ? "Demos" : bib_ordner(z));
+  if (*msg) {} else if (bib_ist_bild(z)) snprintf(msg, sizeof msg, "Cover gespeichert"); else if (bib_system_pfad(z) == PS1) snprintf(msg, sizeof msg, "%s liegt jetzt bei den PS1-Spielen", basisname(z)); else snprintf(msg, sizeof msg, "%s liegt jetzt im Ordner „%s“", basisname(z), demo ? "Demos" : bib_ordner(z));
   cJSON *o = cJSON_CreateObject(); cJSON_AddBoolToObject(o, "ok", true); cJSON_AddStringToObject(o, "text", msg); cJSON_AddStringToObject(o, "pfad", z);
   char *j = cJSON_PrintUnformatted(o); cJSON_Delete(o); if (j) antwort(s, 200, "application/json; charset=utf-8", j, strlen(j)); free(j);
 }

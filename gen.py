@@ -2,8 +2,9 @@
 import sys
 from PIL import Image
 aus, ca = sys.argv[1], sys.argv[2]
-open(aus + '/logo.rgba', 'wb').write(Image.open('assets/icon0.png').convert('RGBA').resize((512, 512)).tobytes())
-D = [('a_fett', 'assets/Inter-Bold.otf'), ('a_normal', 'assets/Inter-Medium.otf'), ('a_logo', aus + '/logo.rgba'), ('a_ca', ca), ('a_katalog', 'assets/katalog.json'), ('a_handy', 'assets/handy.html')]
+for n, b in (('logo', 'icon0'), ('logo2', 'logo-ps1')):
+    open(f'{aus}/{n}.rgba', 'wb').write(Image.open(f'assets/{b}.png').convert('RGBA').resize((512, 512)).tobytes())
+D = [('a_fett', 'assets/Inter-Bold.otf'), ('a_normal', 'assets/Inter-Medium.otf'), ('a_logo', aus + '/logo.rgba'), ('a_logo2', aus + '/logo2.rgba'), ('a_ca', ca), ('a_katalog', 'assets/katalog.json'), ('a_handy', 'assets/handy.html')]
 with open(aus + '/daten.s', 'w') as f:
     f.write('.section .rodata\n')
     for n, p in D:

@@ -1,8 +1,8 @@
 // Startet Fox C64 aus dem Homebrew-Menue (websrv)
 async function main() {
     return {
-        mainText: 'Fox C64',
-        secondaryText: 'C64-Emulator, Design by Mr.Fox',
+        mainText: 'Fox C64 + PS1',
+        secondaryText: 'C64 und PS1, Design by Mr.Fox',
         onclick: async () => ({
             path: window.workingDir + '/eboot.elf',
             cwd: window.workingDir,

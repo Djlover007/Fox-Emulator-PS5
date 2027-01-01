@@ -3,8 +3,12 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stddef.h>
-#define FOX_VERSION "1.2"
+#define FOX_VERSION "2.0"
 #define PFAD 1024
+
+// --- Systeme ---
+enum { C64, PS1, SYS_N };
+extern int sys;                     // gerade gewaehltes System
 
 // --- Speicherorte ---
 extern char basis[PFAD];            // Ordner der App
@@ -15,13 +19,16 @@ char *datei_lesen(const char *p, size_t *len);      // mit free() freigeben, end
 bool datei_schreiben(const char *p, const void *d, size_t n); // erst .teil, dann umbenennen
 
 // --- Spieleliste (bib.c) ---
-typedef struct { char pfad[PFAD]; char name[200]; char art[16]; char endung[8]; bool demo; long groesse; } Spiel;
+typedef struct { char pfad[PFAD]; char name[200]; char art[16]; char endung[8]; bool demo; int64_t groesse; } Spiel;
 extern Spiel *spiele; extern int spiele_n;
 void bib_einlesen(void);             // nur im Haupt-Thread
 bool bib_endung_ok(const char *name);
 const char *bib_ordner(const char *name); // Unterordner passend zum Format
 bool bib_zielpfad(const char *name, bool demo, char *out, size_t n); // saeubert den Namen
 const char *bib_art(const char *name);
+int bib_system(const char *name);    // C64, PS1, SYS_N = beides (M3U, Archive), -1 = unbekannt
+int bib_system_pfad(const char *pfad); // wie oben, M3U und Archive nach dem Ordner
+bool bib_zielpfad_in(const char *name, bool demo, const char *unter, char *out, size_t n); // unter = eigener Ordner eines PS1-Spiels, NULL = sicher C64
 bool bib_ist_bild(const char *name);
 bool bib_klingt_nach_demo(const char *name);
 bool bib_cover(const char *spielpfad, char *out, size_t n); // Bild neben dem Spiel
@@ -29,17 +36,24 @@ const char *basisname(const char *p);
 
 // --- Kern (kern.c) ---
 bool kern_start(void);
-bool kern_laden(const char *pfad);   // NULL = BASIC
+bool kern_laden(int system, const char *pfad);   // NULL = BASIC
 void kern_entladen(void);
 void kern_frame(void);
 bool kern_warp(void);
 void kern_reset(void);
-void kern_option(const char *key, const char *wert);
-const char *kern_option_lesen(const char *key);
+void kern_option(int system, const char *key, const char *wert);
 bool kern_speichern(const char *pfad);
 bool kern_wiederherstellen(const char *pfad);
-uint8_t *kern_speicher(void);         // 64 KB RAM des C64 oder NULL
+uint8_t *kern_speicher(uint32_t *n);  // Arbeitsspeicher (C64: 64 KB, PS1: 2 MB) oder NULL
+extern int kern_rate;                // Tonrate des laufenden Systems
+void kern_controller(bool analog);   // nur PS1
+void kern_karte_sichern(const char *pfad, bool immer); // Speicherkarte
+void kern_karte_laden(const char *pfad);
+bool kern_bios(void);                // liegt ein PS1-BIOS im Ordner system?
 bool kern_disk_wechseln(const char *pfad);
+int kern_cds(void);                  // Zahl der CDs des laufenden PS1-Spiels
+bool kern_cd_name(int i, char *o, size_t n);
+bool kern_cd_einlegen(int i);
 void kern_taste(bool unten, unsigned retrok, uint32_t zeichen, uint16_t mod);
 extern const uint32_t *bild; extern int bild_w, bild_h, bild_pitch; extern double bild_fps, bild_aspekt;
 extern unsigned pad_bits[2];         // Bits = RETRO_DEVICE_ID_JOYPAD_*
@@ -48,7 +62,7 @@ extern bool ton_stumm;
 void ton_ausgabe(const int16_t *d, size_t frames); // in main.c
 
 // --- Netz (netz.c) ---
-typedef struct { char name[160], autor[100], lizenz[80], info[300], genre[24], url[900], datei[240], sha[65], quelle[120], bild[700]; long groesse; bool da, demo; } Angebot;
+typedef struct { char name[160], autor[100], lizenz[80], info[300], genre[24], url[900], datei[240], sha[65], quelle[120], bild[700]; int64_t groesse; bool da, demo; int sys; } Angebot;
 extern Angebot *angebote; extern int angebote_n;
 void netz_start(void);
 void netz_sperren(void); void netz_freigeben(void);  // schuetzt angebote + quellen
@@ -74,16 +88,17 @@ bool web_verbunden(void);
 
 // --- Cheats (cheat.c) ---
 #define CHEATS_MAX 24
-typedef struct { uint16_t adr; uint8_t wert; bool an; } Cheat;
+typedef struct { uint32_t adr; uint16_t wert; bool an, wort; } Cheat;
 extern Cheat cheats[CHEATS_MAX]; extern int cheats_n;
 void cheat_laden(const char *datei);     // Cheats des Spiels, neue Suche
 void cheat_sichern(void);
 void cheat_neu(void);
 int cheat_suche_wert(int w);             // gibt die Zahl der Treffer zurueck
 int cheat_suche_vergleich(int richtung); // -1 weniger, 0 gleich, 1 mehr
-int cheat_treffer(uint16_t *adr, int max);
+int cheat_treffer(uint32_t *adr, int max);
+uint16_t cheat_lesen(uint32_t adr, bool *wort); // Wert an der Stelle, 16 Bit wenn so gefunden
 int cheat_schritte(void);
-bool cheat_dazu(uint16_t adr, uint8_t wert);
+bool cheat_dazu(uint32_t adr, uint16_t wert, bool wort);
 void cheat_weg(int i);
 void cheat_frame(void);                  // nach jedem C64-Bild
 

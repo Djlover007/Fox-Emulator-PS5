@@ -118,6 +118,19 @@
    "genre": "Action"
   },
   {
+   "name": "Dialtone",
+   "system": "ps1",
+   "autor": "Rix (rixnobis)",
+   "lizenz": "MIT",
+   "info": "Gruseliges Callcenter in 3D",
+   "url": "https://github.com/Muhammedyoousry/up-games-homebrew/releases/download/ps1-v1/dialtone.zip",
+   "datei": "Dialtone.zip",
+   "groesse": 121012737,
+   "sha256": "fd19a7e8e083b5e437050d73cfe25f166aa2954aa1da2583b67cc9f085e04daa",
+   "art": "spiel",
+   "genre": "Abenteuer"
+  },
+  {
    "name": "Dreadcastle",
    "autor": "Eric A. Norton",
    "lizenz": "MIT",
@@ -149,6 +162,31 @@
    "datei": "Fleetfoot.crt",
    "groesse": 65728,
    "sha256": "e76b3868d2b3e43c2a31622e07dff158f2cd16b3eb44c198753d634d009a285a",
+   "art": "spiel",
+   "genre": "Action"
+  },
+  {
+   "name": "Fox Demo",
+   "system": "ps1",
+   "autor": "Mr.Fox",
+   "lizenz": "GPL 3",
+   "info": "Kleines PS1-Testspiel",
+   "url": "https://raw.githubusercontent.com/Djlover007/Fox-PS1/09786aecf1ffb5f124e418247cd4babbf0ae285e/demo/FoxDemo.exe",
+   "datei": "Fox Demo.exe",
+   "groesse": 8192,
+   "sha256": "f0f2fe5b6e5a951a57870780bec3d261aa32c88d55bfe12b0483627f49fa05fe",
+   "art": "demo"
+  },
+  {
+   "name": "Fox Dschungel",
+   "system": "ps1",
+   "autor": "Mr.Fox",
+   "lizenz": "GPL 3",
+   "info": "Dein eigenes PS1-Spiel mit Lianen und Nashorn-Flucht",
+   "url": "https://raw.githubusercontent.com/Djlover007/Fox-PS1/09786aecf1ffb5f124e418247cd4babbf0ae285e/dschungel/FoxDschungel.exe",
+   "datei": "Fox Dschungel.exe",
+   "groesse": 288768,
+   "sha256": "05a2b0f3f5926c784da24be78ece5850933079ac18584b296111d7ee6c78d8b2",
    "art": "spiel",
    "genre": "Action"
   },
@@ -414,6 +452,19 @@
    "genre": "Ballern"
   },
   {
+   "name": "The Stacks",
+   "system": "ps1",
+   "autor": "Rix (rixnobis)",
+   "lizenz": "MIT",
+   "info": "Rätsel in einer unheimlichen 3D-Bibliothek",
+   "url": "https://github.com/Muhammedyoousry/up-games-homebrew/releases/download/ps1-v1/the-stacks.zip",
+   "datei": "The Stacks.zip",
+   "groesse": 2014748,
+   "sha256": "5c0646f09f3492bc6ac70f871255ba9f6802e7a610d5b31fd944e3c002fcfedd",
+   "art": "spiel",
+   "genre": "Abenteuer"
+  },
+  {
    "name": "The Uni Games",
    "autor": "Ricardo Quesada",
    "lizenz": "Apache 2.0",
@@ -438,6 +489,19 @@
    "genre": "Knobeln"
   },
   {
+   "name": "Tidebeat",
+   "system": "ps1",
+   "autor": "Parlor-Projekt",
+   "lizenz": "AGPL 3",
+   "info": "Musikspiel mit vier Bahnen",
+   "url": "https://github.com/Muhammedyoousry/up-games-homebrew/releases/download/ps1-v1/tidebeat.zip",
+   "datei": "Tidebeat.zip",
+   "groesse": 49616,
+   "sha256": "89ade96bdce8cbd7f6a6102aa1e10a4ec4c9b4729ec572477b91d5f61a995b72",
+   "art": "spiel",
+   "genre": "Action"
+  },
+  {
    "name": "Torch and Deck",
    "autor": "mlongval",
    "lizenz": "GPL 3",
@@ -460,6 +524,19 @@
    "sha256": "926166e3640ced409f40d327215ed616a765121f578670c707121ebe2fc52f0c",
    "art": "spiel",
    "genre": "Ballern"
+  },
+  {
+   "name": "VoXide",
+   "system": "ps1",
+   "autor": "Bonnie Studios (EBonura)",
+   "lizenz": "GPL 2",
+   "info": "Bauen, graben und überleben in einer Klötzchen-Welt",
+   "url": "https://github.com/Muhammedyoousry/up-games-homebrew/releases/download/ps1-v1/voxide.zip",
+   "datei": "VoXide.zip",
+   "groesse": 59719655,
+   "sha256": "0035af2d3655597b5218958c079c572d4bcd7ff3b51eaade9e3c307122459f60",
+   "art": "spiel",
+   "genre": "Abenteuer"
   },
   {
    "name": "Zyron",
