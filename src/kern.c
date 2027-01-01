@@ -5,6 +5,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 const uint32_t *bild; int bild_w, bild_h, bild_pitch; double bild_fps = 50.125, bild_aspekt = 1.4;
 unsigned pad_bits[2]; int16_t pad_achse[2][4]; bool ton_stumm;
@@ -168,3 +170,13 @@ void kern_karte_sichern(const char *p, bool immer) { size_t n; uint8_t *k = kart
 #include <dirent.h>
 #include <strings.h>
 bool kern_bios(void) { bool da = false; DIR *d = opendir(d_system); if (!d) return false; for (struct dirent *e; !da && (e = readdir(d));) { const char *x = strrchr(e->d_name, '.'); da = x && !strcasecmp(x, ".bin") && (!strncasecmp(e->d_name, "scph", 4) || !strncasecmp(e->d_name, "ps", 2)); } closedir(d); return da; }
+// Erkennt ein BIOS am Inhalt und verschiebt es: PS1 nach system, PS2 zu PS5SX2
+static bool steckt_drin(const char *d, size_t n, const char *w) { size_t l = strlen(w); for (size_t i = 0; i + l <= n; i++) if (d[i] == *w && !memcmp(d + i, w, l)) return true; return false; }
+int bios_einsortieren(const char *p, char *msg, size_t mn) {
+  const char *x = strrchr(p, '.'); if (!x || strcasecmp(x, ".bin")) return 0; struct stat st; if (stat(p, &st) || (st.st_size != 512 << 10 && (st.st_size < 1 << 20 || st.st_size > 8 << 20))) return 0;
+  bool eins = st.st_size == 512 << 10; size_t n; char *d = datei_lesen(p, &n), z[PFAD + 300], o[PFAD + 32]; if (!d) return 0;
+  bool ja = eins ? steckt_drin(d, n, "Sony Computer Entertainment") : steckt_drin(d, n, "RESET") && steckt_drin(d, n, "ROMVER"); free(d); if (!ja) return 0;
+  const char *b = basisname(p); bool name = !strncasecmp(b, "scph", 4) || !strncasecmp(b, "ps", 2); if (eins) snprintf(o, sizeof o, "%s/system", basis); else snprintf(o, sizeof o, "%s/bios", ps2_wurzel());
+  snprintf(z, sizeof z, "%s/%s%.200s", o, eins && !name ? "scph_" : "", b); if (!ordner_anlegen(o) || rename(p, z)) { unlink(p); snprintf(msg, mn, "Das BIOS ließ sich nicht speichern"); return -1; }
+  snprintf(msg, mn, eins ? "PS1-BIOS gespeichert. Starte Fox Emulator einmal neu, dann wird es benutzt" : "PS2-BIOS gespeichert, PS5SX2 findet es dort"); log_zeile("bios: %s", z); return 1;
+}

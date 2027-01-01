@@ -1,4 +1,4 @@
-Fox Emulator PS5 2.8 - C64 und PS1 auf der PS5 (Jailbreak nötig). Design by Mr.Fox
+Fox Emulator PS5 2.9 - C64 und PS1 auf der PS5 (Jailbreak nötig). Design by Mr.Fox
 
 INSTALLIEREN
 1. Den ganzen Ordner "FoxEmulatorPS5" per FTP (z. B. mit Fox PS5) nach /data/homebrew/ kopieren.
@@ -24,7 +24,7 @@ SPIELE
 
 PS1-TASTEN: wie auf der PS1. OPTIONS = START, L3 = SELECT, R3 halten = Vorspulen, Touchpad = Pause und Spielstände.
 PS1-BIOS: Nicht nötig, ein Ersatz ist eingebaut. Falls ein Spiel nicht startet, das BIOS der eigenen PS1
-(scph....bin) nach FoxEmulatorPS5/system/ kopieren.
+(scph....bin) vom Handy schicken oder nach FoxEmulatorPS5/system/ kopieren und die App neu starten.
 
 CHEATS: Im Spiel das Pausemenü öffnen und "Cheats" wählen.
 WENN ETWAS NICHT GEHT: Die Datei /data/homebrew/FoxEmulatorPS5/fox-emulator.log hilft bei der Fehlersuche.

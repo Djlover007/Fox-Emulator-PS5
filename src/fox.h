@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stddef.h>
-#define FOX_VERSION "2.8"
+#define FOX_VERSION "2.9"
 #define APP_NAME "Fox Emulator PS5"
 #define PFAD 1024
 
@@ -50,6 +50,7 @@ extern int kern_rate;                // Tonrate des laufenden Systems
 void kern_controller(bool analog);   // nur PS1
 void kern_karte_sichern(const char *pfad, bool immer); // Speicherkarte
 void kern_karte_laden(const char *pfad);
+int bios_einsortieren(const char *pfad, char *msg, size_t n); // 0 kein BIOS, 1 einsortiert, -1 Fehler
 bool kern_bios(void);                // liegt ein PS1-BIOS im Ordner system?
 bool kern_disk_wechseln(const char *pfad);
 int kern_cds(void);                  // Zahl der CDs des laufenden PS1-Spiels

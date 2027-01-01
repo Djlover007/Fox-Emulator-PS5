@@ -71,6 +71,7 @@ static void empfangen(int s, const char *name, bool demo, bool ps2, const char *
   while (ok && offen > 0) { ssize_t r = recv(s, b, offen < (long)sizeof b ? (size_t)offen : sizeof b, 0); if (r <= 0) { ok = false; break; } ok = fwrite(b, 1, r, f) == (size_t)r; offen -= r; }
   ok = fclose(f) == 0 && ok; if (ok) ok = rename(t, z) == 0; if (!ok) { unlink(t); meldung(s, 500, false, "Übertragung abgebrochen"); return; }
   msg[0] = 0; if (bib_ist_archiv(z)) { char h[PFAD]; bool gut = archiv_auspacken(z, z, demo, ps2, h, sizeof h, msg, sizeof msg) > 0; unlink(z); if (!gut) { meldung(s, 200, false, msg); return; } snprintf(z, sizeof z, "%s", h); }
+  { char bm[200]; int bi = bios_einsortieren(z, bm, sizeof bm); if (bi) { meldung(s, 200, bi > 0, bm); return; } }
   pthread_mutex_lock(&m); neu_da = true; pthread_mutex_unlock(&m);
   ps2_einsortieren(z, sizeof z); if (*msg) {} else if (bib_ist_bild(z)) snprintf(msg, sizeof msg, "Cover gespeichert"); else if (bib_system_pfad(z) == PS2) snprintf(msg, sizeof msg, "%s liegt jetzt bei den PS2-Spielen", basisname(z)); else if (bib_system_pfad(z) == PS1) snprintf(msg, sizeof msg, "%s liegt jetzt bei den PS1-Spielen", basisname(z)); else snprintf(msg, sizeof msg, "%s liegt jetzt im Ordner „%s“", basisname(z), demo ? "Demos" : bib_ordner(z));
   cJSON *o = cJSON_CreateObject(); cJSON_AddBoolToObject(o, "ok", true); cJSON_AddStringToObject(o, "text", msg); cJSON_AddStringToObject(o, "pfad", z);

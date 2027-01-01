@@ -1,7 +1,7 @@
 {
- "version": "2.8",
- "url": "https://raw.githubusercontent.com/Djlover007/Fox-Emulator-PS5/main/update/FoxEmulatorPS5-2.8.zip",
- "sha256": "1a5b3e00f826dc09e3ed65f71520b3b57cf54bb12dfd28bba8e1c19a5cc6bbb9",
- "groesse": 9373712,
- "neu": "Kachel mit eigener Nummer FOXE01508"
+ "version": "2.9",
+ "url": "https://raw.githubusercontent.com/Djlover007/Fox-Emulator-PS5/main/update/FoxEmulatorPS5-2.9.zip",
+ "sha256": "2d8ec16286d81a6b1e418f402f20bde66ec2f33b60c9feb07cce68324985b64d",
+ "groesse": 9375703,
+ "neu": "Erkennt das BIOS deiner PS1 oder PS2 beim Schicken vom Handy"
 }
