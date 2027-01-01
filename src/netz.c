@@ -88,7 +88,7 @@ static int katalog(Liste *l, const char *json, const char *quelle) {
     if (!http(url) || !bib_endung_ok(datei) || l->n > 3000) continue;
     Angebot *a = neu(l); if (!a) break;
     T(a->url, url); T(a->datei, datei); T(a->name, *js(e, "name") ? js(e, "name") : datei); T(a->autor, js(e, "autor"));
-    T(a->lizenz, js(e, "lizenz")); T(a->info, js(e, "info")); T(a->sha, js(e, "sha256")); T(a->quelle, quelle); if (http(js(e, "bild"))) T(a->bild, js(e, "bild")); a->demo = *js(e, "art") ? !strcasecmp(js(e, "art"), "demo") : bib_klingt_nach_demo(datei);
+    T(a->lizenz, js(e, "lizenz")); T(a->info, js(e, "info")); T(a->genre, js(e, "genre")); T(a->sha, js(e, "sha256")); T(a->quelle, quelle); if (http(js(e, "bild"))) T(a->bild, js(e, "bild")); a->demo = *js(e, "art") ? !strcasecmp(js(e, "art"), "demo") : bib_klingt_nach_demo(datei);
     const cJSON *g = cJSON_GetObjectItem(e, "groesse"); a->groesse = cJSON_IsNumber(g) ? (long)g->valuedouble : 0; k++;
   }
   cJSON_Delete(w); return k;

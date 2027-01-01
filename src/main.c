@@ -329,10 +329,12 @@ static void leiste(int n, int von) { if (n <= ZEILEN) return; int h = 644 * ZEIL
 static void karte(void) { rund(1164, 216, 660, 728, 24, C_KARTE, 235); }
 // Filterleiste, mit links/rechts umschalten
 static int filter[2]; static int treffer[20001], treffer_n;
-static const char *const F_SPIELE[] = {"Alle", "Spiele", "Demos", "Diskette", "Kassette", "Modul", "Programm", NULL}, *const F_LADEN[] = {"Alle", "Spiele", "Demos", NULL};
+static const char *const F_SPIELE[] = {"Alle", "Spiele", "Demos", "Diskette", "Kassette", "Modul", "Programm", NULL}, *const F_LADEN[] = {"Alle", "Ballern", "Action", "Rennen", "Knobeln", "Abenteuer", "Demos", "Andere", NULL};
+// Passt das Angebot in die Kategorie? "Andere" sind Spiele ohne Angabe, meist aus eigenen Quellen
+static bool passt(const Angebot *a, int f) { if (!f) return true; if (!strcmp(F_LADEN[f], "Demos")) return a->demo; if (a->demo) return false; for (int i = 1; i <= 5; i++) if (!strcmp(a->genre, F_LADEN[i])) return i == f; return f == 7; }
 static void filterleiste(const char *const *f, int *w, int *auswahl) {
   int n = anzahl(f), x = 96; if (DR(LINKS)) { *w = (*w + n - 1) % n; *auswahl = 0; } if (DR(RECHTS)) { *w = (*w + 1) % n; *auswahl = 0; }
-  for (int i = 0; i < n; i++) { int b = breite(f[i], 26, i == *w) + 44; rund(x, 216, b, 56, 28, i == *w ? C_TEXT : C_KARTE2, i == *w ? 255 : 200); text(x + 22, 253, f[i], 26, i == *w, i == *w ? 0xFF15152B : C_MATT, 0); x += b + 12; }
+  for (int i = 0; i < n; i++) { int gr = n > 7 ? 24 : 26, pol = n > 7 ? 16 : 22, b = breite(f[i], gr, i == *w) + 2 * pol; rund(x, 216, b, 56, 28, i == *w ? C_TEXT : C_KARTE2, i == *w ? 255 : 200); text(x + pol, 253, f[i], gr, i == *w, i == *w ? 0xFF15152B : C_MATT, 0); x += b + (n > 7 ? 8 : 12); }
 }
 // Ein Coverbild im Speicher halten
 static unsigned char *cb; static int cbw, cbh; static char cb_von[PFAD]; static Uint32 cb_zeit;
@@ -366,11 +368,11 @@ static void r_spiele(void) {
 }
 static void r_laden(void) {
   float a; char t[300], p[PFAD]; int st = netz_status(&a, t, sizeof t, p, sizeof p); filterleiste(F_LADEN, &filter[1], &wahl[1]); int f = filter[1];
-  netz_sperren(); treffer_n = 0; for (int i = 0; i < angebote_n && treffer_n < 20000; i++) if (!f || (f == 2) == angebote[i].demo) treffer[treffer_n++] = i;
+  netz_sperren(); treffer_n = 0; for (int i = 0; i < angebote_n && treffer_n < 20000; i++) if (passt(&angebote[i], f)) treffer[treffer_n++] = i;
   int n = treffer_n, von, los = -1; char start[PFAD] = "", sname[200] = ""; bool da = false; karte(); blaettern(n ? n : 1, &wahl[1]); rollen(n ? n : 1, &wahl[1], &von); int w = wahl[1];
   if (n) { for (int i = von; i < n && i < von + ZEILEN; i++) { Angebot *g = &angebote[treffer[i]]; char u[300], e[8], r[40]; endung_gross(g->datei, e); snprintf(u, sizeof u, "%s%s%s", g->autor, *g->autor ? ", " : "", bib_art(g->datei)); snprintf(r, sizeof r, "%s%s", g->da ? "Geladen  " : "", e); zeile(i, OBEN + (i - von) * 92, i == w, g->name, u, r, g->da ? C_GUT : format_farbe(bib_art(g->datei))); } leiste(n, von);
     Angebot *g = &angebote[treffer[w]]; char c[PFAD], z[300], e[8]; if (netz_cover(g, c, sizeof c) && cover_laden(c)) cover_zeigen(1204, 246, 580, 340); else { rund(1204, 246, 580, 340, 16, 0xFF3B3BB0, 255); logo(1394, 316, 200); }
-    text(1204, 640, g->name, 34, 1, C_TEXT, 580); endung_gross(g->datei, e); int x = marke(1204, 660, e, format_farbe(bib_art(g->datei))); if (g->demo) x = marke(x, 660, "Demo", 0xFFF0A0E0); snprintf(z, sizeof z, g->groesse ? "%s, %ld KB" : "%s", bib_art(g->datei), (g->groesse + 1023) / 1024); text(x, 690, z, 25, 0, C_MATT, 1784 - x);
+    text(1204, 640, g->name, 34, 1, C_TEXT, 580); endung_gross(g->datei, e); int x = marke(1204, 660, e, format_farbe(bib_art(g->datei))); if (g->demo) x = marke(x, 660, "Demo", 0xFFF0A0E0); else if (*g->genre) x = marke(x, 660, g->genre, 0xFFD9C8FF); snprintf(z, sizeof z, g->groesse ? "%s, %ld KB" : "%s", bib_art(g->datei), (g->groesse + 1023) / 1024); text(x, 690, z, 25, 0, C_MATT, 1784 - x);
     int y = absatz(1204, 742, 580, *g->info ? g->info : g->datei, 25, C_TEXT); snprintf(z, sizeof z, "Lizenz: %s", g->lizenz); text(1204, y, z, 23, 0, C_MATT, 580); text(1204, y + 32, g->quelle, 23, 0, C_MATT, 580);
     da = g->da; if (da && DR(KREUZ)) { if (!bib_fertig(g->datei, g->demo, start, sizeof start)) g->da = false; snprintf(sname, sizeof sname, "%s", g->name); } else if (DR(KREUZ | QUADRAT) && st != 1) los = treffer[w];
   } else { rund(96, OBEN, 1020, 120, 16, C_KARTE, 220); text(124, OBEN + 70, angebote_n ? "In dieser Kategorie ist noch nichts" : "Liste wird geholt …", 30, 1, C_TEXT, 0); }

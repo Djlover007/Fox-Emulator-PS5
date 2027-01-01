@@ -1,4 +1,4 @@
-Fox C64 1.1 - C64-Emulator für die PS5 (Jailbreak nötig). Design by Mr.Fox
+Fox C64 1.2 - C64-Emulator für die PS5 (Jailbreak nötig). Design by Mr.Fox
 
 INSTALLIEREN
 1. Den ganzen Ordner "FoxC64" per FTP (z. B. mit Fox PS5) nach /data/homebrew/ kopieren.

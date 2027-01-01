@@ -1,6 +1,17 @@
 {
  "spiele": [
   {
+   "name": "2027",
+   "autor": "Lior Landau",
+   "lizenz": "MIT",
+   "info": "Neujahrs-Demo mit Feuerwerk",
+   "url": "https://github.com/LiorLanDEV/2027C64/releases/download/v1.0.0/demo2027.d64",
+   "datei": "2027.d64",
+   "groesse": 174848,
+   "sha256": "a5fd7b036c9097e5ee06b81249b89f9a88955b4f197018b65fc36645d4399454",
+   "art": "demo"
+  },
+  {
    "name": "8 Bit Island",
    "autor": "gpowerf",
    "lizenz": "MIT",
@@ -9,7 +20,8 @@
    "datei": "8 Bit Island.prg",
    "groesse": 32525,
    "sha256": "b0f6d28ba606623a8ec6b581bdb3d8a29c32f205ca09ee1cb63e26c4d9a8116c",
-   "art": "spiel"
+   "art": "spiel",
+   "genre": "Abenteuer"
   },
   {
    "name": "Asteroid",
@@ -20,7 +32,8 @@
    "datei": "Asteroid.prg",
    "groesse": 4064,
    "art": "spiel",
-   "bild": "https://archive.org/services/img/asteroid.c64"
+   "bild": "https://archive.org/services/img/asteroid.c64",
+   "genre": "Knobeln"
   },
   {
    "name": "Bright Pixel Card",
@@ -42,7 +55,8 @@
    "datei": "Bubble Escape.d64",
    "groesse": 174848,
    "sha256": "9b314ea24b1abda19c2fbc9090c5d8f558331e2c25db1a4b6af9618510293c70",
-   "art": "spiel"
+   "art": "spiel",
+   "genre": "Knobeln"
   },
   {
    "name": "C64 Chess",
@@ -53,7 +67,8 @@
    "datei": "C64 Chess.prg",
    "groesse": 46469,
    "sha256": "987831b14e93138f4486b8f284388e3292ee3d901829f5dff3165396307169af",
-   "art": "spiel"
+   "art": "spiel",
+   "genre": "Knobeln"
   },
   {
    "name": "Christmas",
@@ -75,7 +90,20 @@
    "datei": "Connect 4.d64",
    "groesse": 174848,
    "art": "spiel",
-   "bild": "https://archive.org/services/img/connect4-2021"
+   "bild": "https://archive.org/services/img/connect4-2021",
+   "genre": "Knobeln"
+  },
+  {
+   "name": "Cryptmorrow",
+   "autor": "Eric A. Norton",
+   "lizenz": "MIT",
+   "info": "Gruft mit Fallen, Schlüsseln und Skeletten",
+   "url": "https://raw.githubusercontent.com/codeEbooks/Cryptmorrow_C64/b7992b23ccfc6e41a571a37caaab75bf97852410/releases/cryptmorrow-1.0.1.d64",
+   "datei": "Cryptmorrow.d64",
+   "groesse": 174848,
+   "sha256": "d82b6caa92a6418799baa875b65e4f306339e1730e25c57147f8f0f1cee6b012",
+   "art": "spiel",
+   "genre": "Abenteuer"
   },
   {
    "name": "Deep Signal",
@@ -86,7 +114,8 @@
    "datei": "Deep Signal.prg",
    "groesse": 51033,
    "sha256": "505395ea955dc62ff12ec708dcbcf597a0da057a2c6fc8c48d39504dbdb68657",
-   "art": "spiel"
+   "art": "spiel",
+   "genre": "Action"
   },
   {
    "name": "Dreadcastle",
@@ -97,7 +126,8 @@
    "datei": "Dreadcastle.d64",
    "groesse": 174848,
    "sha256": "7bde3bd0a19724bebd0c9c70b2b65041833648e34c4cbbde4c10e4605080886d",
-   "art": "spiel"
+   "art": "spiel",
+   "genre": "Abenteuer"
   },
   {
    "name": "Fire",
@@ -109,6 +139,18 @@
    "groesse": 1978,
    "sha256": "13faf3c1a1d754637635049f65519a02913a9bf5930e59d0faa9a795b9cd97a5",
    "art": "demo"
+  },
+  {
+   "name": "Fleetfoot",
+   "autor": "wagiminator",
+   "lizenz": "CC BY-SA 3.0",
+   "info": "Vor der Felskugel weglaufen, springen und rutschen",
+   "url": "https://raw.githubusercontent.com/wagiminator/C64-Games/1661a746e5030e7056750853950a8ebaba8ac6ae/C64_Fleetfoot/binaries/fleetfoot.crt",
+   "datei": "Fleetfoot.crt",
+   "groesse": 65728,
+   "sha256": "e76b3868d2b3e43c2a31622e07dff158f2cd16b3eb44c198753d634d009a285a",
+   "art": "spiel",
+   "genre": "Action"
   },
   {
    "name": "Fulgor",
@@ -130,7 +172,32 @@
    "datei": "Gladsheim.d64",
    "groesse": 174848,
    "sha256": "dcabac1ec388ae7b54713520926e700bfb51479b2d7457c66723008ced89bee2",
-   "art": "spiel"
+   "art": "spiel",
+   "genre": "Abenteuer"
+  },
+  {
+   "name": "Gulp",
+   "autor": "wagiminator",
+   "lizenz": "CC BY-SA 3.0",
+   "info": "Kleine Fische fressen, großen ausweichen, wachsen",
+   "url": "https://raw.githubusercontent.com/wagiminator/C64-Games/1661a746e5030e7056750853950a8ebaba8ac6ae/C64_Gulp/binaries/gulp.crt",
+   "datei": "Gulp.crt",
+   "groesse": 65728,
+   "sha256": "30b40f76b676536149265c8b6867d1edbfe0c78c5033d07efbc8ef0871c8a162",
+   "art": "spiel",
+   "genre": "Action"
+  },
+  {
+   "name": "Gumdrop",
+   "autor": "wagiminator",
+   "lizenz": "CC BY-SA 3.0",
+   "info": "Drei gleiche Süßigkeiten in eine Reihe bringen",
+   "url": "https://raw.githubusercontent.com/wagiminator/C64-Games/1661a746e5030e7056750853950a8ebaba8ac6ae/C64_Gumdrop/binaries/gumdrop.crt",
+   "datei": "Gumdrop.crt",
+   "groesse": 65728,
+   "sha256": "f64b0260351e930f72945fa8ce9cede879cf647a262da90ac4b797265423c811",
+   "art": "spiel",
+   "genre": "Knobeln"
   },
   {
    "name": "Ion Rift",
@@ -141,7 +208,8 @@
    "datei": "Ion Rift.prg",
    "groesse": 32082,
    "sha256": "2c2ea4c2810b4547093f7cf8fb394b6ecbe65afcff8d333e42c0d5e217d5f0fa",
-   "art": "spiel"
+   "art": "spiel",
+   "genre": "Ballern"
   },
   {
    "name": "Iron Vein",
@@ -152,7 +220,20 @@
    "datei": "Iron Vein.prg",
    "groesse": 38913,
    "sha256": "91e17181e75c19bad7e89821ada957a13a85c8fb7cdbb18265ed5104e2966e4b",
-   "art": "spiel"
+   "art": "spiel",
+   "genre": "Action"
+  },
+  {
+   "name": "Jetdash",
+   "autor": "wagiminator",
+   "lizenz": "CC BY-SA 3.0",
+   "info": "Mit dem Jetpack durchs Labor fliegen",
+   "url": "https://raw.githubusercontent.com/wagiminator/C64-Games/1661a746e5030e7056750853950a8ebaba8ac6ae/C64_Jetdash/binaries/jetdash.crt",
+   "datei": "Jetdash.crt",
+   "groesse": 65728,
+   "sha256": "d57b37548568fe52d0d7a1caf55badb65af3e426b34645a8619ef9bb9a02213a",
+   "art": "spiel",
+   "genre": "Action"
   },
   {
    "name": "LEST",
@@ -163,7 +244,20 @@
    "datei": "LEST.crt",
    "groesse": 164224,
    "sha256": "190dae0f8d8e6ba1d41e1b58f0b7b3870f156bcb2fd33f804dc2560ccd371506",
-   "art": "spiel"
+   "art": "spiel",
+   "genre": "Action"
+  },
+  {
+   "name": "Lumbra",
+   "autor": "wagiminator",
+   "lizenz": "CC BY-SA 3.0",
+   "info": "Ballerspiel in zwei Welten, Licht und Schatten",
+   "url": "https://raw.githubusercontent.com/wagiminator/C64-Games/1661a746e5030e7056750853950a8ebaba8ac6ae/C64_Lumbra/binaries/lumbra.d64",
+   "datei": "Lumbra.d64",
+   "groesse": 174848,
+   "sha256": "73436648e695146174cee45f9e5aaf97fa9b9ac2d9b9bbed07574dfecd330e75",
+   "art": "spiel",
+   "genre": "Ballern"
   },
   {
    "name": "Meteor Storm",
@@ -174,7 +268,56 @@
    "datei": "Meteor Storm.prg",
    "groesse": 26058,
    "sha256": "66fdf24c7a70c57e55f672762520d64039f351083ef93fcaabe05dabb8f70af6",
-   "art": "spiel"
+   "art": "spiel",
+   "genre": "Ballern"
+  },
+  {
+   "name": "Moria8",
+   "autor": "Chad Gibbons",
+   "lizenz": "GPL 3",
+   "info": "Rollenspiel-Klassiker im Verlies, braucht die Tastatur",
+   "url": "https://github.com/dcgibbons/moria8/releases/download/v2.1.0/moria8-c64-v2.1.0.d64",
+   "datei": "Moria8.d64",
+   "groesse": 174848,
+   "sha256": "c45e44ff757f130ba1922c8a5fb53778df64898998b101ae803473e421b83ed3",
+   "art": "spiel",
+   "genre": "Abenteuer"
+  },
+  {
+   "name": "Nighthold",
+   "autor": "wagiminator",
+   "lizenz": "CC BY-SA 3.0",
+   "info": "Zehn Minuten gegen Monsterhorden überleben",
+   "url": "https://raw.githubusercontent.com/wagiminator/C64-Games/1661a746e5030e7056750853950a8ebaba8ac6ae/C64_Nighthold/binaries/nighthold.crt",
+   "datei": "Nighthold.crt",
+   "groesse": 65728,
+   "sha256": "85852460640928d4a7738698898d291b4c785655ea589d5b1c2c23873281fa36",
+   "art": "spiel",
+   "genre": "Action"
+  },
+  {
+   "name": "On the Run",
+   "autor": "Christian Gleissner",
+   "lizenz": "GPL 3",
+   "info": "Fangen zu zweit, ursprünglich von 1991",
+   "url": "https://raw.githubusercontent.com/chrisgleissner/on-the-run/7b0a5efb9c6caced29b5c81e5a3ba754015ec518/original-2k/ontherun.prg",
+   "datei": "On the Run.prg",
+   "groesse": 2048,
+   "sha256": "02f4dbbee365f49863d359cc4bd52aa94e4fd096f28ef538ee1232a0df8409ea",
+   "art": "spiel",
+   "genre": "Action"
+  },
+  {
+   "name": "Phase Six NEXUS",
+   "autor": "Kolkrabe of Doom",
+   "lizenz": "GPL 3, CC BY-NC-SA",
+   "info": "Labyrinth-Rollenspiel auf Deutsch",
+   "url": "https://github.com/kolkrabeofdoom/Phase6-C64/releases/download/v1.1.1/phase6-c64-v1.1.1.d64",
+   "datei": "Phase Six NEXUS.d64",
+   "groesse": 174848,
+   "sha256": "e28953251d76569a50a7be3307b6d66c18046c5a4d7271e617ef642606f668e7",
+   "art": "spiel",
+   "genre": "Abenteuer"
   },
   {
    "name": "Plasma",
@@ -207,7 +350,8 @@
    "datei": "Retaliate CE.d64",
    "groesse": 174848,
    "sha256": "fc988dea8c0dbd35fe84476694b4c0f112da32f48d8e7262f0762a37fb41446b",
-   "art": "spiel"
+   "art": "spiel",
+   "genre": "Ballern"
   },
   {
    "name": "Sky Miner",
@@ -218,7 +362,20 @@
    "datei": "Sky Miner.prg",
    "groesse": 5348,
    "sha256": "47a537efcd1a42c7070ddc88cbec2e6e4a5e71fdde345b6a544bfa47899922b9",
-   "art": "spiel"
+   "art": "spiel",
+   "genre": "Action"
+  },
+  {
+   "name": "Skyhop",
+   "autor": "wagiminator",
+   "lizenz": "CC BY-SA 3.0",
+   "info": "Von Plattform zu Plattform immer höher springen",
+   "url": "https://raw.githubusercontent.com/wagiminator/C64-Games/1661a746e5030e7056750853950a8ebaba8ac6ae/C64_Skyhop/binaries/skyhop.crt",
+   "datei": "Skyhop.crt",
+   "groesse": 65728,
+   "sha256": "436c76ed339bd8e1694fce6cfd9f1a5885cf8315547f45c04e80cf8db0237a96",
+   "art": "spiel",
+   "genre": "Action"
   },
   {
    "name": "Space Orbs",
@@ -229,7 +386,92 @@
    "datei": "Space Orbs.crt",
    "groesse": 16464,
    "art": "spiel",
-   "bild": "https://archive.org/services/img/spaceorbs"
+   "bild": "https://archive.org/services/img/spaceorbs",
+   "genre": "Knobeln"
+  },
+  {
+   "name": "Sunrush",
+   "autor": "wagiminator",
+   "lizenz": "CC BY-SA 3.0",
+   "info": "Autorennen in 3D-Optik mit Abzweigungen",
+   "url": "https://raw.githubusercontent.com/wagiminator/C64-Games/1661a746e5030e7056750853950a8ebaba8ac6ae/C64_Sunrush/binaries/sunrush.crt",
+   "datei": "Sunrush.crt",
+   "groesse": 65728,
+   "sha256": "b75d1ee61c56ca9bad5ad2d802e615b35176d4e048d0bf96e70915094eb7ba4c",
+   "art": "spiel",
+   "genre": "Rennen"
+  },
+  {
+   "name": "Swarm",
+   "autor": "wagiminator",
+   "lizenz": "CC BY-SA 3.0",
+   "info": "Außerirdische in Formation abschießen",
+   "url": "https://raw.githubusercontent.com/wagiminator/C64-Games/1661a746e5030e7056750853950a8ebaba8ac6ae/C64_Swarm/binaries/swarm.crt",
+   "datei": "Swarm.crt",
+   "groesse": 65728,
+   "sha256": "449143885ab092c14228dfcc7d7d34b60a518a746962e99b87e5a500a220fbc2",
+   "art": "spiel",
+   "genre": "Ballern"
+  },
+  {
+   "name": "The Uni Games",
+   "autor": "Ricardo Quesada",
+   "lizenz": "Apache 2.0",
+   "info": "Einrad-Rennen, auch zu zweit",
+   "url": "https://raw.githubusercontent.com/ricardoquesada/c64-the-uni-games/7f2824a3b7d093b2c31781c55369bb7754eee84a/bin/unigames.d64",
+   "datei": "The Uni Games.d64",
+   "groesse": 174848,
+   "sha256": "a15a9e41fb9033260c9462af7014b03012f5699e08af2bb7ab35679cdf668133",
+   "art": "spiel",
+   "genre": "Rennen"
+  },
+  {
+   "name": "Thorn",
+   "autor": "wagiminator",
+   "lizenz": "CC BY-SA 3.0",
+   "info": "Garten mit Pflanzen gegen Zombies verteidigen",
+   "url": "https://raw.githubusercontent.com/wagiminator/C64-Games/1661a746e5030e7056750853950a8ebaba8ac6ae/C64_Thorn/binaries/thorn.crt",
+   "datei": "Thorn.crt",
+   "groesse": 65728,
+   "sha256": "bfb66314924ce345aa07bcaa59ebeeeff292fec63219379be5fc86fade641078",
+   "art": "spiel",
+   "genre": "Knobeln"
+  },
+  {
+   "name": "Torch and Deck",
+   "autor": "mlongval",
+   "lizenz": "GPL 3",
+   "info": "Verlies als Kartenspiel",
+   "url": "https://github.com/mlongval/torch-and-deck/releases/download/v1.0.1/torchdeck.crt",
+   "datei": "Torch and Deck.crt",
+   "groesse": 525376,
+   "sha256": "39fbd4ef2354b2bf8fe636e87827fcc8d6fc728647d51df134e8d72430147257",
+   "art": "spiel",
+   "genre": "Knobeln"
+  },
+  {
+   "name": "Vexor",
+   "autor": "wagiminator",
+   "lizenz": "CC BY-SA 3.0",
+   "info": "Ballerspiel nach oben, mit Laden für bessere Waffen",
+   "url": "https://raw.githubusercontent.com/wagiminator/C64-Games/1661a746e5030e7056750853950a8ebaba8ac6ae/C64_Vexor/binaries/vexor.crt",
+   "datei": "Vexor.crt",
+   "groesse": 65728,
+   "sha256": "926166e3640ced409f40d327215ed616a765121f578670c707121ebe2fc52f0c",
+   "art": "spiel",
+   "genre": "Ballern"
+  },
+  {
+   "name": "Zyron",
+   "autor": "wagiminator",
+   "lizenz": "CC BY-SA 3.0",
+   "info": "Ballerspiel nach rechts, sechs Level mit riesigen Endgegnern",
+   "url": "https://raw.githubusercontent.com/wagiminator/C64-Games/1661a746e5030e7056750853950a8ebaba8ac6ae/C64_Zyron/binaries/zyron.crt",
+   "datei": "Zyron.crt",
+   "groesse": 65728,
+   "sha256": "ee5275a679ed909659b216424dae38e96a095326b4489c913a59975ddcfb410a",
+   "art": "spiel",
+   "genre": "Ballern"
   }
  ]
 }

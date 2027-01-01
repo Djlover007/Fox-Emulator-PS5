@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stddef.h>
-#define FOX_VERSION "1.1"
+#define FOX_VERSION "1.2"
 #define PFAD 1024
 
 // --- Speicherorte ---
@@ -48,7 +48,7 @@ extern bool ton_stumm;
 void ton_ausgabe(const int16_t *d, size_t frames); // in main.c
 
 // --- Netz (netz.c) ---
-typedef struct { char name[160], autor[100], lizenz[80], info[300], url[900], datei[240], sha[65], quelle[120], bild[700]; long groesse; bool da, demo; } Angebot;
+typedef struct { char name[160], autor[100], lizenz[80], info[300], genre[24], url[900], datei[240], sha[65], quelle[120], bild[700]; long groesse; bool da, demo; } Angebot;
 extern Angebot *angebote; extern int angebote_n;
 void netz_start(void);
 void netz_sperren(void); void netz_freigeben(void);  // schuetzt angebote + quellen
