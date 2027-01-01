@@ -6,3 +6,5 @@ Spieleliste mit Covern und Kategorien, freie Spiele direkt laden, Spiele vom Han
 
 Bauen: PS5-SDK aus `ps5-payload-dev/pacbrew-repo` nach `/opt/ps5-payload-sdk`, `libretro/vice-libretro` (Stand 824cf3b) daneben klonen,
 `libretro/pcsx_rearmed` (Stand e18c574, mit Submodulen) ebenfalls daneben klonen, `patches/vice.patch` anwenden, dann `./build.sh ps5`. Lizenz: GPL 3.
+
+Herunterladen: die ZIP im Ordner `update/`, Einrichtung in `ANLEITUNG.txt`. Die App holt neue Versionen selbst aus diesem Ordner.

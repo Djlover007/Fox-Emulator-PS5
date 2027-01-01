@@ -397,7 +397,7 @@ static void r_spiele(void) {
 // ---------- Store ----------
 static const char *netz_laeuft_text(void) { return angebote_n ? "Eigene Seiten hinzufügen" : "Der Store wird geladen …"; }
 #define KW 264
-#define KH 198
+#define KH 188
 typedef struct { char pfad[PFAD]; uint32_t px[KW * KH]; Uint32 benutzt; bool da, ok; } Kachel;
 static Kachel kacheln[40]; static int kachel_rest; // hoechstens ein Bild je Durchlauf laden, damit nichts ruckelt
 static const uint32_t *kachel(const char *pfad) {

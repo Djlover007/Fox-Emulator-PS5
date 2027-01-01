@@ -9,7 +9,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
-#define VERSION_URL "https://github.com/Djlover007/Fox-Emulator-PS5/releases/latest/download/version.json"
+#define VERSION_URL "https://raw.githubusercontent.com/Djlover007/Fox-Emulator-PS5/main/update/version.json"
 static pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER; static int stand; static char text[300]; static bool laeuft;
 static void setze(int s, const char *t) { pthread_mutex_lock(&m); stand = s; snprintf(text, sizeof text, "%s", t); pthread_mutex_unlock(&m); log_zeile("update: %s", t); }
 int update_stand(char *t, size_t n) { pthread_mutex_lock(&m); int s = stand; if (t) snprintf(t, n, "%s", text); pthread_mutex_unlock(&m); return s; }

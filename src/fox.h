@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stddef.h>
-#define FOX_VERSION "2.3"
+#define FOX_VERSION "2.4"
 #define APP_NAME "Fox Emulator PS5"
 #define PFAD 1024
 
