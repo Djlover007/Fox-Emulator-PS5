@@ -2,7 +2,7 @@
 async function main() {
     return {
         mainText: 'Fox Emulator PS5',
-        secondaryText: 'C64 und PS1, Design by Mr.Fox',
+        secondaryText: 'C64, PS1 und PS2, Design by Mr.Fox',
         onclick: async () => ({
             path: window.workingDir + '/eboot.elf',
             cwd: window.workingDir,

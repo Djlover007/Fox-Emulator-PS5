@@ -1,7 +1,7 @@
 {
- "version": "2.5",
- "url": "https://raw.githubusercontent.com/Djlover007/Fox-Emulator-PS5/main/update/FoxEmulatorPS5-2.5.zip",
- "sha256": "d80acdbae9f071407ad35b1133357c6983087e5988d5bf9391289eb0ad8c0928",
- "groesse": 9021226,
- "neu": "Action-Replay-Codes und fertige Cheats für PS1, eigene Seiten gezielt für C64 oder PS1"
+ "version": "2.6",
+ "url": "https://raw.githubusercontent.com/Djlover007/Fox-Emulator-PS5/main/update/FoxEmulatorPS5-2.6.zip",
+ "sha256": "875949c30d3013d49349fdc313ed6e1384cfb7c97448089928e76631c6386021",
+ "groesse": 9229630,
+ "neu": "PS2-Bereich: Spieleliste und Start über PS5SX2"
 }

@@ -39,7 +39,7 @@ static bool param(const char *q, const char *k, char *o, size_t n) {
   return false;
 }
 static bool erlaubter_pfad(const char *p) {  // nur Spiele aus dem App-Ordner
-  char w[PFAD + 16]; snprintf(w, sizeof w, "%s/spiele/", basis); return !strncmp(p, w, strlen(w)) && !strstr(p, "/../") && bib_endung_ok(p) && datei_da(p);
+  char w[PFAD + 16]; snprintf(w, sizeof w, "%s/spiele/", basis); return (!strncmp(p, w, strlen(w)) || (snprintf(w, sizeof w, "%s/games/", ps2_wurzel()) > 0 && !strncmp(p, w, strlen(w)))) && !strstr(p, "/../") && bib_endung_ok(p) && datei_da(p);
 }
 #include <dirent.h>
 static void liste_ordner(cJSON *arr, const char *o, const char *anzeige, int y, int tiefe) {
@@ -54,23 +54,25 @@ static void liste_ordner(cJSON *arr, const char *o, const char *anzeige, int y, 
 static void liste(cJSON *arr) {
   static const char *const O[][2] = {{"Disketten", "C64, Diskette"}, {"Kassetten", "C64, Kassette"}, {"Module", "C64, Modul"}, {"Programme", "C64, Programm"}, {"Archive", "Archiv"}, {"Demos", "C64, Demo"}, {"PS1/Spiele", "PS1"}, {"PS1/Demos", "PS1, Demo"}};
   for (int i = 0; i < 8; i++) { char o[PFAD + 64]; snprintf(o, sizeof o, "%s/spiele/%s", basis, O[i][0]); liste_ordner(arr, o, O[i][1], i < 6 ? C64 : PS1, 0); }
+  char o[PFAD + 64]; snprintf(o, sizeof o, "%s/games", ps2_wurzel()); DIR *d = opendir(o); struct dirent *e; if (!d) return; // PS2
+  while ((e = readdir(d))) { if (*e->d_name == '.' || !ps2_format(e->d_name)) continue; char p[PFAD + 400]; snprintf(p, sizeof p, "%s/%s", o, e->d_name); cJSON *q = cJSON_CreateObject(); cJSON_AddStringToObject(q, "name", e->d_name); cJSON_AddStringToObject(q, "ordner", "PS2"); cJSON_AddStringToObject(q, "pfad", p); cJSON_AddItemToArray(arr, q); } closedir(d);
 }
-static void empfangen(int s, const char *name, bool demo, const char *zu, char *rest, size_t rn, long lang) {
+static void empfangen(int s, const char *name, bool demo, bool ps2, const char *zu, char *rest, size_t rn, long lang) {
   char z[PFAD], t[PFAD + 48], msg[400];
-  if (lang <= 0 || lang > (bib_ist_archiv(name) || bib_system(name) == PS1 ? 1200L << 20 : 64L << 20)) { meldung(s, 413, false, "Die Datei ist leer oder zu groß (C64 bis 64 MB, PS1 bis 1,2 GB)"); return; }
+  if (lang <= 0 || lang > (bib_ist_archiv(name) || ps2_format(name) ? 9L << 30 : bib_ist_bild(name) ? 64L << 20 : bib_system(name) == PS1 ? 1200L << 20 : 64L << 20)) { meldung(s, 413, false, "Die Datei ist leer oder zu groß (C64 bis 64 MB, PS1 bis 1,2 GB, PS2 bis 9 GB)"); return; }
   if (bib_ist_bild(name)) { // Cover: gehoert zu einem vorhandenen Spiel
     if (!erlaubter_pfad(zu)) { meldung(s, 400, false, "Bitte zuerst das Spiel schicken und dann dort auf „Cover“ tippen"); return; }
     snprintf(z, sizeof z, "%.1000s", zu); strcpy(strrchr(z, '.'), !strcasecmp(strrchr(name, '.'), ".png") ? ".png" : ".jpg");
-  } else if (!bib_zielpfad(name, demo, z, sizeof z)) { meldung(s, 415, false, "Dieses Format geht nicht (C64: D64, G64, D71, D81, T64, TAP, CRT, PRG, P00. PS1: CUE mit BIN, CHD, PBP, ISO, IMG, EXE. Gepackt: ZIP, 7z, RAR)"); return; }
+  } else if (ps2 && ps2_format(name) ? !ps2_zielpfad(name, z, sizeof z) : !bib_zielpfad(name, demo, z, sizeof z)) { meldung(s, 415, false, "Dieses Format geht nicht (C64: D64, G64, D71, D81, T64, TAP, CRT, PRG, P00. PS1: CUE mit BIN, CHD, PBP, ISO, IMG, EXE. PS2: ISO, CHD, CSO, ZSO. Gepackt: ZIP, 7z, RAR)"); return; }
   static int nr; pthread_mutex_lock(&m); int meine = ++nr; pthread_mutex_unlock(&m);
   snprintf(t, sizeof t, "%s.%d.teil", z, meine); FILE *f = fopen(t, "wb"); if (!f) { meldung(s, 500, false, "Auf der PS5 konnte nicht gespeichert werden"); return; }
   if (rn > (size_t)lang) rn = lang;
   bool ok = fwrite(rest, 1, rn, f) == rn; long offen = lang - (long)rn; char b[32768];
   while (ok && offen > 0) { ssize_t r = recv(s, b, offen < (long)sizeof b ? (size_t)offen : sizeof b, 0); if (r <= 0) { ok = false; break; } ok = fwrite(b, 1, r, f) == (size_t)r; offen -= r; }
   ok = fclose(f) == 0 && ok; if (ok) ok = rename(t, z) == 0; if (!ok) { unlink(t); meldung(s, 500, false, "Übertragung abgebrochen"); return; }
-  msg[0] = 0; if (bib_ist_archiv(z)) { char h[PFAD]; bool gut = archiv_auspacken(z, z, demo, h, sizeof h, msg, sizeof msg) > 0; unlink(z); if (!gut) { meldung(s, 200, false, msg); return; } snprintf(z, sizeof z, "%s", h); }
+  msg[0] = 0; if (bib_ist_archiv(z)) { char h[PFAD]; bool gut = archiv_auspacken(z, z, demo, ps2, h, sizeof h, msg, sizeof msg) > 0; unlink(z); if (!gut) { meldung(s, 200, false, msg); return; } snprintf(z, sizeof z, "%s", h); }
   pthread_mutex_lock(&m); neu_da = true; pthread_mutex_unlock(&m);
-  if (*msg) {} else if (bib_ist_bild(z)) snprintf(msg, sizeof msg, "Cover gespeichert"); else if (bib_system_pfad(z) == PS1) snprintf(msg, sizeof msg, "%s liegt jetzt bei den PS1-Spielen", basisname(z)); else snprintf(msg, sizeof msg, "%s liegt jetzt im Ordner „%s“", basisname(z), demo ? "Demos" : bib_ordner(z));
+  ps2_einsortieren(z, sizeof z); if (*msg) {} else if (bib_ist_bild(z)) snprintf(msg, sizeof msg, "Cover gespeichert"); else if (bib_system_pfad(z) == PS2) snprintf(msg, sizeof msg, "%s liegt jetzt bei den PS2-Spielen", basisname(z)); else if (bib_system_pfad(z) == PS1) snprintf(msg, sizeof msg, "%s liegt jetzt bei den PS1-Spielen", basisname(z)); else snprintf(msg, sizeof msg, "%s liegt jetzt im Ordner „%s“", basisname(z), demo ? "Demos" : bib_ordner(z));
   cJSON *o = cJSON_CreateObject(); cJSON_AddBoolToObject(o, "ok", true); cJSON_AddStringToObject(o, "text", msg); cJSON_AddStringToObject(o, "pfad", z);
   char *j = cJSON_PrintUnformatted(o); cJSON_Delete(o); if (j) antwort(s, 200, "application/json; charset=utf-8", j, strlen(j)); free(j);
 }
@@ -92,9 +94,9 @@ static void *bedienen(void *u) {
     cJSON *o = cJSON_CreateObject(), *a = cJSON_AddArrayToObject(o, "spiele"); liste(a); a = cJSON_AddArrayToObject(o, "quellen");
     netz_sperren(); for (int i = 0; i < quellen_n; i++) cJSON_AddItemToArray(a, cJSON_CreateString(quellen[i])); netz_freigeben();
     char *j = cJSON_PrintUnformatted(o); cJSON_Delete(o); if (j) antwort(s, 200, "application/json; charset=utf-8", j, strlen(j)); free(j); }
-  else if (post && !strcmp(ziel, "/api/datei")) { if (param(q, "name", w, sizeof w)) { char zu[PFAD], dm[8]; param(q, "zu", zu, sizeof zu); param(q, "demo", dm, sizeof dm); empfangen(s, w, *dm == '1', zu, rest, rn, lang); } else meldung(s, 400, false, "Name fehlt"); }
+  else if (post && !strcmp(ziel, "/api/datei")) { if (param(q, "name", w, sizeof w)) { char zu[PFAD], dm[8], ps[8]; param(q, "ps2", ps, sizeof ps); param(q, "zu", zu, sizeof zu); param(q, "demo", dm, sizeof dm); empfangen(s, w, *dm == '1', *ps == '1', zu, rest, rn, lang); } else meldung(s, 400, false, "Name fehlt"); }
   else if (post && !strcmp(ziel, "/api/start")) { if (param(q, "pfad", w, sizeof w) && erlaubter_pfad(w)) { pthread_mutex_lock(&m); snprintf(wunsch, sizeof wunsch, "%s", w); pthread_mutex_unlock(&m); meldung(s, 200, true, "Startet auf der PS5"); } else meldung(s, 404, false, "Spiel nicht gefunden"); }
-  else if (post && !strcmp(ziel, "/api/quelle")) { char msg[300]; if (param(q, "url", w, sizeof w)) { char y[8]; param(q, "system", y, sizeof y); bool ok = quelle_dazu(w, !strcmp(y, "ps1") ? PS1 : C64, msg, sizeof msg); meldung(s, 200, ok, msg); } else meldung(s, 400, false, "Adresse fehlt"); }
+  else if (post && !strcmp(ziel, "/api/quelle")) { char msg[300]; if (param(q, "url", w, sizeof w)) { char y[8]; param(q, "system", y, sizeof y); bool ok = quelle_dazu(w, !strcmp(y, "ps2") ? PS2 : !strcmp(y, "ps1") ? PS1 : C64, msg, sizeof msg); meldung(s, 200, ok, msg); } else meldung(s, 400, false, "Adresse fehlt"); }
   else if (post && !strcmp(ziel, "/api/quelle-weg")) { param(q, "q", w, sizeof w); int t = -1; netz_sperren(); for (int i = 0; i < quellen_n; i++) if (!strcmp(quellen[i], w)) t = i; netz_freigeben(); if (t >= 0) quelle_weg(t); meldung(s, 200, t >= 0, t >= 0 ? "Quelle entfernt" : "Quelle nicht gefunden"); }
   else if (post && !strcmp(ziel, "/api/code")) { char nm[200], c[PFAD], msg[300]; param(q, "name", nm, sizeof nm); // Action-Replay-Code zu einem PS1-Spiel
     if (!param(q, "pfad", w, sizeof w) || !erlaubter_pfad(w) || bib_system_pfad(w) != PS1) meldung(s, 404, false, "Spiel nicht gefunden");

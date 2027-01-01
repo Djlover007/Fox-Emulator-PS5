@@ -26,7 +26,7 @@
 #pragma GCC diagnostic pop
 #define B 1920
 #define H 1080
-extern const unsigned char a_fett[], a_normal[], a_logo[], a_logo2[], a_logo3[]; // Logo: 512x512 RGBA
+extern const unsigned char a_fett[], a_normal[], a_logo[], a_logo2[], a_logo3[], a_logo4[]; // Logo: 512x512 RGBA
 
 static SDL_Window *fenster; static SDL_Surface *flaeche; static uint32_t *px; static uint32_t *hinten;
 static SDL_AudioDeviceID ton_dev; static bool ende;
@@ -51,7 +51,7 @@ static void rund(int x, int y, int w, int h, int r, uint32_t c, unsigned a) {
     punkt(x + i, y + j, c, k); punkt(x + w - 1 - i, y + j, c, k); punkt(x + i, y + h - 1 - j, c, k); punkt(x + w - 1 - i, y + h - 1 - j, c, k); }
 }
 static bool logo_app; // Startbild zeigt das App-Symbol
-static void logo(int x, int y, int g) { const unsigned char *bildl = logo_app ? a_logo3 : sys == PS1 ? a_logo2 : a_logo;  // Flaechenmittelung beim Verkleinern
+static void logo(int x, int y, int g) { const unsigned char *bildl = logo_app ? a_logo3 : sys == PS2 ? a_logo4 : sys == PS1 ? a_logo2 : a_logo;  // Flaechenmittelung beim Verkleinern
   for (int j = 0; j < g; j++) for (int i = 0; i < g; i++) {
     int x0 = i * 512 / g, x1 = (i + 1) * 512 / g, y0 = j * 512 / g, y1 = (j + 1) * 512 / g; if (x1 == x0) x1++; if (y1 == y0) y1++;
     unsigned r = 0, gr = 0, b = 0, a = 0, n = (x1 - x0) * (y1 - y0);
@@ -118,13 +118,13 @@ static struct { int format, scan, crop, modell, sid, port, turbo, farben, laut, 
 static const char *const W_FORMAT[] = {"Original 4:3", "Bildschirm füllen", "Ganze Pixel", NULL}, *const W_AN[] = {"Aus", "An", NULL}, *const W_CROP[] = {"Voller Rand", "Schmaler Rand", "Kein Rand", NULL},
   *const W_MODELL[] = {"Automatisch", "C64 PAL (Europa)", "C64 NTSC (USA)", "C64C PAL", NULL}, *const W_SID[] = {"Passend zum Modell", "6581 (alter C64)", "8580 (neuer C64)", NULL}, *const W_PORT[] = {"Anschluss 1", "Anschluss 2", NULL},
   *const W_FARBEN[] = {"Colodore", "Pepto", "Community", "Grüner Monitor", NULL}, *const W_LADEN[] = {"Schnell", "Wie früher", NULL}, *const W_PAD[] = {"Digital", "Analog (DualShock)", NULL}, *const W_HOCH[] = {"Original", "Doppelt so fein", NULL}, *const W_CD[] = {"Normal", "Turbo", NULL}, *const W_UPD[] = {"Automatisch", "Nur von Hand", NULL};
-enum { BEIDE = 3, NUR_C64 = 1, NUR_PS1 = 2 };
+enum { BEIDE = 3, NUR_C64 = 1, NUR_PS1 = 2, NUR_PS2 = 4, ALLE = 7 };
 static const struct { const char *name, *info; int *wert; const char *const *w; int fuer; } EIN[] = { // neue nur hinten anfuegen, die Reihenfolge steht so in der Datei
   {"Bildformat", "Wie das Bild auf den Fernseher passt", &ein.format, W_FORMAT, BEIDE}, {"Bildrand", "Der farbige Rahmen um das Spielfeld", &ein.crop, W_CROP, NUR_C64},
   {"Röhren-Zeilen", "Feine dunkle Zeilen wie auf einem alten Fernseher", &ein.scan, W_AN, BEIDE}, {"Farben", "Farbpalette des C64", &ein.farben, W_FARBEN, NUR_C64},
   {"C64-Modell", "Europäische Spiele brauchen PAL, amerikanische NTSC", &ein.modell, W_MODELL, NUR_C64}, {"Soundchip", "Klang des SID", &ein.sid, W_SID, NUR_C64},
   {"Controller 1 steckt in", "Die meisten Spiele nutzen Anschluss 2", &ein.port, W_PORT, NUR_C64}, {"Dauerfeuer", "Gedrückte Kreuz-Taste schießt von selbst weiter", &ein.turbo, W_AN, NUR_C64}, {"Laden von Diskette und Kassette", "Schnell spult die Ladezeit vor", &ein.laut, W_LADEN, NUR_C64},
-  {"Controller-Art", "Digital passt immer, Analog für Spiele mit Stick-Steuerung", &ein.pad, W_PAD, NUR_PS1}, {"3D-Auflösung", "Doppelt so feine 3D-Grafik, braucht mehr Leistung", &ein.hoch, W_HOCH, NUR_PS1}, {"CD-Laufwerk", "Turbo lädt schneller, manche Spiele stürzen dann ab", &ein.cd, W_CD, NUR_PS1}, {"Updates", "Neue Versionen beim Start laden und einbauen", &ein.upd, W_UPD, BEIDE}};
+  {"Controller-Art", "Digital passt immer, Analog für Spiele mit Stick-Steuerung", &ein.pad, W_PAD, NUR_PS1}, {"3D-Auflösung", "Doppelt so feine 3D-Grafik, braucht mehr Leistung", &ein.hoch, W_HOCH, NUR_PS1}, {"CD-Laufwerk", "Turbo lädt schneller, manche Spiele stürzen dann ab", &ein.cd, W_CD, NUR_PS1}, {"Updates", "Neue Versionen beim Start laden und einbauen", &ein.upd, W_UPD, ALLE}};
 enum { EIN_N = sizeof EIN / sizeof *EIN };
 static void ein_anwenden(void) {
   static const char *const crop[] = {"disabled", "small", "maximum"}, *const mod[] = {"C64 PAL auto", "C64 PAL", "C64 NTSC", "C64C PAL"}, *const sid[] = {"default", "6581", "8580"}, *const pal[] = {"colodore", "pepto-pal", "community-colors", "palette_C64_green"};
@@ -133,9 +133,9 @@ static void ein_anwenden(void) {
   kern_option(C64, "vice_autoloadwarp", ein.laut ? "disabled" : "enabled"); kern_option(C64, "vice_autostart", ein.laut ? "enabled" : "warp");
   kern_option(PS1, "pcsx_rearmed_neon_enhancement_enable", ein.hoch ? "enabled" : "disabled"); kern_option(PS1, "pcsx_rearmed_cd_turbo", ein.cd ? "enabled" : "disabled"); kern_option(PS1, "pcsx_rearmed_analog_axis_modifier", "circle");
 }
-static void ein_sichern(void) { char p[PFAD + 32], t[300] = ""; snprintf(p, sizeof p, "%s/system.txt", basis); datei_schreiben(p, sys == PS1 ? "ps1" : "c64", 3); snprintf(p, sizeof p, "%s/einstellungen.txt", basis); for (int i = 0; i < EIN_N; i++) sprintf(t + strlen(t), "%d ", *EIN[i].wert); datei_schreiben(p, t, strlen(t)); }
+static void ein_sichern(void) { char p[PFAD + 32], t[300] = ""; snprintf(p, sizeof p, "%s/system.txt", basis); datei_schreiben(p, sys == PS2 ? "ps2" : sys == PS1 ? "ps1" : "c64", 3); snprintf(p, sizeof p, "%s/einstellungen.txt", basis); for (int i = 0; i < EIN_N; i++) sprintf(t + strlen(t), "%d ", *EIN[i].wert); datei_schreiben(p, t, strlen(t)); }
 static int anzahl(const char *const *w) { int n = 0; while (w[n]) n++; return n; }
-static void ein_lesen(void) { char p[PFAD + 32]; snprintf(p, sizeof p, "%s/system.txt", basis); char *y = datei_lesen(p, NULL); sys = y && !strncmp(y, "ps1", 3) ? PS1 : C64; free(y); snprintf(p, sizeof p, "%s/einstellungen.txt", basis); char *d = datei_lesen(p, NULL), *s = d; for (int i = 0; d && i < EIN_N; i++) { char *e; long v = strtol(s, &e, 10); if (e == s) break; s = e; if (v >= 0 && v < anzahl(EIN[i].w)) *EIN[i].wert = (int)v; } free(d); }
+static void ein_lesen(void) { char p[PFAD + 32]; snprintf(p, sizeof p, "%s/system.txt", basis); char *y = datei_lesen(p, NULL); sys = y && !strncmp(y, "ps2", 3) ? PS2 : y && !strncmp(y, "ps1", 3) ? PS1 : C64; free(y); snprintf(p, sizeof p, "%s/einstellungen.txt", basis); char *d = datei_lesen(p, NULL), *s = d; for (int i = 0; d && i < EIN_N; i++) { char *e; long v = strtol(s, &e, 10); if (e == s) break; s = e; if (v >= 0 && v < anzahl(EIN[i].w)) *EIN[i].wert = (int)v; } free(d); }
 
 // ---------- Eingabe ----------
 #define J(x) (1u << RETRO_DEVICE_ID_JOYPAD_##x)
@@ -211,7 +211,8 @@ static void vorschau_sichern(void) { if (!bild || bild_w < 160) return; char p[P
 static bool vorschau_holen(const char *spiel) { static bool da; if (strcmp(vorschau_von, spiel)) { char p[PFAD]; size_t n; stand_pfad(p, sizeof p, spiel, "bild"); char *d = datei_lesen(p, &n); da = d && n == sizeof vorschau; if (da) memcpy(vorschau, d, n); free(d); snprintf(vorschau_von, sizeof vorschau_von, "%s", spiel); } return da; }
 static void spiel_starten(const char *pfad0, const char *name0, bool weiter) {
   char pfad[PFAD], name[200]; snprintf(pfad, sizeof pfad, "%s", pfad0 ? pfad0 : ""); snprintf(name, sizeof name, "%s", name0); // Kopien, die Liste wird evtl. neu eingelesen
-  if (bib_ist_archiv(pfad)) { char h[PFAD], t[300]; if (!archiv_haupt(pfad, h, sizeof h)) { bool ok = archiv_auspacken(pfad, pfad, strcasestr(pfad, "/demos/") != NULL, h, sizeof h, t, sizeof t) > 0; melde(t); if (!ok) return; bib_einlesen(); } snprintf(pfad, sizeof pfad, "%s", h); }
+  if (bib_ist_archiv(pfad)) { char h[PFAD], t[300]; if (!archiv_haupt(pfad, h, sizeof h)) { bool ok = archiv_auspacken(pfad, pfad, strcasestr(pfad, "/demos/") != NULL, false, h, sizeof h, t, sizeof t) > 0; melde(t); if (!ok) return; bib_einlesen(); } snprintf(pfad, sizeof pfad, "%s", h); }
+  if (ps2_pfad(pfad) || ps2_lesen(pfad, NULL, 0)) { char t[200]; ps2_starten(pfad, t, sizeof t); melde(t); hinweis_bis += 3000; return; }
   log_zeile("start: %s", *pfad ? pfad : "BASIC"); if (ton_dev) SDL_ClearQueuedAudio(ton_dev);
   int y = *pfad ? bib_system_pfad(pfad) : C64; if (y != sys) { sys = y; ein_sichern(); bib_einlesen(); }
   ein_anwenden(); if (!kern_laden(sys, *pfad ? pfad : NULL)) { melde(sys == PS1 ? "Diese CD konnte nicht geladen werden" : "Das Spiel konnte nicht geladen werden"); return; }
@@ -369,7 +370,7 @@ static void spiel_lauf(void) {
 static const char *const REITER[] = {"Meine Spiele", "Store", "Handy", "Einstellungen"}; static int reiter, wahl[4]; static int dl_zuletzt = -1;
 static void kopf(void) {
   memcpy(px, hinten, B * H * 4); logo(96, 52, 104); text(216, 102, APP_NAME, 34, 1, C_TEXT, 0);
-  int ux = taste(528, 90, "OPTIONS") + 10; for (int i = 0; i < 2; i++) { bool an = (i ? PS1 : C64) == sys; const char *n = i ? "PS1" : "C64"; int b = breite(n, 24, 1) + 20; if (an) rund(ux, 68, b, 44, 22, C_ORANGE, 255); text(ux + 10, 99, n, 24, 1, an ? C_DUNKEL : C_MATT, 0); ux += b; } text(217, 138, "Design by Mr.Fox", 23, 0, C_MATT, 0);
+  int ux = taste(528, 90, "OPTIONS") + 10; for (int i = 0; i < 3; i++) { bool an = i == sys; const char *n = i == PS2 ? "PS2" : i ? "PS1" : "C64"; int b = breite(n, 24, 1) + 20; if (an) rund(ux, 68, b, 44, 22, C_ORANGE, 255); text(ux + 10, 99, n, 24, 1, an ? C_DUNKEL : C_MATT, 0); ux += b; } text(217, 138, "Design by Mr.Fox", 23, 0, C_MATT, 0);
   int w = 0; for (int i = 0; i < 4; i++) w += breite(REITER[i], 28, 1) + 64; int x = B - 96 - w - 62; taste(x - 62, 104, "L1");
   for (int i = 0; i < 4; i++) { int b = breite(REITER[i], 28, 1) + 64; if (i == reiter) rund(x, 74, b, 60, 30, C_ORANGE, 255); text(x + 32, 114, REITER[i], 28, 1, i == reiter ? C_DUNKEL : C_MATT, 0); x += b; } taste(x + 12, 104, "R1");
   for (int i = 0; i < 5; i++) kasten(96 + i * 346, 182, 345, 5, REGENBOGEN[i], 255);
@@ -386,7 +387,7 @@ static void leiste(int n, int von) { if (n <= ZEILEN) return; int h = 644 * ZEIL
 static void karte(void) { rund(1164, 216, 660, 728, 24, C_KARTE, 235); }
 // Filterleiste, mit links/rechts umschalten
 static int filter[2]; static int treffer[20001], treffer_n;
-static const char *const F_SPIELE[] = {"Alle", "Spiele", "Demos", "Diskette", "Kassette", "Modul", "Programm", NULL}, *const F_PS1[] = {"Alle", "Spiele", "Demos", "CD", "Programm", NULL}, *const F_LADEN[] = {"Alle", "Ballern", "Action", "Rennen", "Knobeln", "Abenteuer", "Demos", "Andere", NULL};
+static const char *const F_SPIELE[] = {"Alle", "Spiele", "Demos", "Diskette", "Kassette", "Modul", "Programm", NULL}, *const F_PS1[] = {"Alle", "Spiele", "Demos", "CD", "Programm", NULL}, *const F_PS2[] = {"Alle", NULL}, *const F_LADEN[] = {"Alle", "Ballern", "Action", "Rennen", "Knobeln", "Abenteuer", "Demos", "Andere", NULL};
 static void filterleiste(const char *const *f, int *w, int *auswahl) {
   int n = anzahl(f), x = 96; if (DR(LINKS)) { *w = (*w + n - 1) % n; *auswahl = 0; } if (DR(RECHTS)) { *w = (*w + 1) % n; *auswahl = 0; }
   for (int i = 0; i < n; i++) { int gr = n > 7 ? 24 : 26, pol = n > 7 ? 16 : 22, b = breite(f[i], gr, i == *w) + 2 * pol; rund(x, 216, b, 56, 28, i == *w ? C_TEXT : C_KARTE2, i == *w ? 255 : 200); text(x + pol, 253, f[i], gr, i == *w, i == *w ? 0xFF15152B : C_MATT, 0); x += b + (n > 7 ? 8 : 12); }
@@ -400,17 +401,23 @@ static void cover_zeigen(int x0, int y0, int w, int h) { // ganz sichtbar, Rest 
   float s = (float)cbw / zw; int k = s > 1.5f ? (int)ceilf(s) : 1; if (k > 6) k = 6;
   for (int y = 0; y < zh; y++) for (int x = 0; x < zw; x++) { unsigned r = 0, g = 0, b = 0; for (int j = 0; j < k; j++) for (int i = 0; i < k; i++) { int u = (int)((x + (i + .5f) / k) * s), v = (int)((y + (j + .5f) / k) * cbh / zh); if (u >= cbw) u = cbw - 1; if (v >= cbh) v = cbh - 1; const unsigned char *p = cb + (v * cbw + u) * 3; r += p[0]; g += p[1]; b += p[2]; } unsigned n = k * k; punkt(x0 + x, y0 + y, 0xFF000000 | r / n << 16 | g / n << 8 | b / n, 255); }
 }
-static void platzhalter(void) { rund(1204, 256, 580, 406, 16, sys == PS1 ? 0xFF5A6075 : 0xFF3B3BB0, 255); rund(1250, 296, 488, 326, 4, sys == PS1 ? 0xFF3A3F50 : 0xFF2B2B90, 255); logo(1394, 359, 200); }
+static void platzhalter(void) { rund(1204, 256, 580, 406, 16, sys == PS2 ? 0xFF2A62B0 : sys == PS1 ? 0xFF5A6075 : 0xFF3B3BB0, 255); rund(1250, 296, 488, 326, 4, sys == PS2 ? 0xFF173A6C : sys == PS1 ? 0xFF3A3F50 : 0xFF2B2B90, 255); logo(1394, 359, 200); }
 static int marke(int x, int y, const char *t, uint32_t c) { int b = breite(t, 24, 1) + 32; rund(x, y, b, 42, 21, c, 255); text(x + 16, y + 30, t, 24, 1, 0xFF12121F, 0); return x + b + 12; }
 static void groesse_text(int64_t g, char *o, size_t n) { if (g >= 10 << 20) snprintf(o, n, "%d MB", (int)(g >> 20)); else snprintf(o, n, "%d KB", (int)((g + 1023) / 1024)); }
 static uint32_t format_farbe(const char *art) { return *art == 'C' ? 0xFF9FD0FF : *art == 'D' ? 0xFF8FB4FF : *art == 'K' ? 0xFFF2D33C : *art == 'M' ? 0xFF6FE0B8 : *art == 'P' ? 0xFFFFA45C : 0xFFC9C9DD; }
 static void endung_gross(const char *d, char *o) { const char *e = strrchr(d, '.'); int i = 0; if (e) for (e++; e[i] && i < 7; i++) o[i] = e[i] >= 'a' && e[i] <= 'z' ? e[i] - 32 : e[i]; o[i] = 0; }
 
+// Was fuer PS2 noch fehlt oder wo die Spiele hinkommen
+static bool ps2_bereit(void) { static Uint32 zeit; static bool da; if (!zeit || SDL_GetTicks() - zeit > 3000) { zeit = SDL_GetTicks() + 1; da = ps2_installiert(); } return da; }
+static void ps2_hinweis(int y) {
+  if (!ps2_bereit()) { text(1204, y, "PS5SX2 fehlt noch", 28, 1, C_ROT, 0); absatz(1204, y + 40, 580, y > 800 ? "Anleitung bei GitHub: Swordpdf/PS5SX2" : "PS2-Spiele laufen in der kostenlosen App PS5SX2. Die Anleitung zum Installieren steht bei GitHub: Swordpdf/PS5SX2", 25, C_MATT); }
+  else absatz(1204, y, 580, "Schick deine eigenen PS2-Spiele vom Handy oder leg sie in den Ordner /data/PCSX2/games. Auf USB geht der Ordner „games“.", 26, C_MATT);
+}
 static void r_spiele(void) {
-  const char *const *fl = sys == PS1 ? F_PS1 : F_SPIELE; filterleiste(fl, &filter[0], &wahl[0]); int f = filter[0]; treffer_n = 0; if (f < 2 && sys == C64) treffer[treffer_n++] = -1;
+  const char *const *fl = sys == PS2 ? F_PS2 : sys == PS1 ? F_PS1 : F_SPIELE; filterleiste(fl, &filter[0], &wahl[0]); int f = filter[0]; treffer_n = 0; if (f < 2 && sys == C64) treffer[treffer_n++] = -1;
   for (int i = 0; i < spiele_n && treffer_n < 20000; i++) { Spiel *s = &spiele[i]; if (!f || (f == 1 && !s->demo) || (f == 2 && s->demo) || (f > 2 && !strcmp(s->art, fl[f]))) treffer[treffer_n++] = i; }
   int n = treffer_n, von; karte(); char r[64], p[PFAD];
-  if (!n) { rund(96, OBEN, 1020, 120, 16, C_KARTE, 220); text(124, OBEN + 70, sys == PS1 && !f ? "Noch keine PS1-Spiele da" : "Hier ist noch nichts drin", 30, 1, C_TEXT, 0); platzhalter(); if (sys == PS1 && !f) absatz(1204, 720, 580, "Hol dir freie Spiele im Store, schick eigene vom Handy oder leg sie auf USB in den Ordner „ps1“.", 26, C_MATT); hilfe((const char *const[]){"o", "App beenden", NULL}); return; }
+  if (!n) { rund(96, OBEN, 1020, 120, 16, C_KARTE, 220); text(124, OBEN + 70, sys == PS2 ? "Noch keine PS2-Spiele da" : sys == PS1 && !f ? "Noch keine PS1-Spiele da" : "Hier ist noch nichts drin", 30, 1, C_TEXT, 0); platzhalter(); if (sys == PS2) ps2_hinweis(710); if (sys == PS1 && !f) absatz(1204, 720, 580, "Hol dir freie Spiele im Store, schick eigene vom Handy oder leg sie auf USB in den Ordner „ps1“.", 26, C_MATT); hilfe((const char *const[]){"o", "App beenden", NULL}); return; }
   char gt[40]; blaettern(n, &wahl[0]); rollen(n, &wahl[0], &von); int w = wahl[0];
   for (int i = von; i < n && i < von + ZEILEN; i++) { int y = OBEN + (i - von) * 92; if (treffer[i] < 0) zeile(0, y, w == i, "C64 einschalten", "Direkt ins BASIC, ganz ohne Spiel", "", 0); else { Spiel *s = &spiele[treffer[i]]; char u[200]; snprintf(u, sizeof u, "%s%s%s", s->demo ? "Demo, " : "", s->art, strncmp(s->pfad, "/mnt/", 5) ? "" : " auf USB"); zeile(i, y, w == i, s->name, u, s->endung, format_farbe(s->art)); } } leiste(n, von);
   Spiel *s = treffer[w] >= 0 ? &spiele[treffer[w]] : NULL; const char *pf = s ? s->pfad : ""; stand_pfad(p, sizeof p, pf, "auto"); bool stand = datei_da(p); char c[PFAD];
@@ -418,7 +425,8 @@ static void r_spiele(void) {
   else if (vorschau_holen(pf)) for (int y = 0; y < 406; y++) for (int x = 0; x < 580; x++) punkt(1204 + x, 256 + y, vorschau[y * 272 / 406 * 384 + x * 384 / 580], 255); else platzhalter();
   text(1204, 720, s ? s->name : "C64 einschalten", 34, 1, C_TEXT, 580);
   if (s) { int x = marke(1204, 744, s->endung, format_farbe(s->art)); groesse_text(s->groesse, gt, sizeof gt); snprintf(r, sizeof r, "%s, %s", s->art, gt); text(x, 774, r, 26, 0, C_MATT, 1784 - x); }
-  if (stand) text(1204, 842, "Spielstand vorhanden", 26, 1, C_GUT, 0); else if (!spiele_n) absatz(1204, 790, 580, "Noch keine Spiele da. Hol dir welche im Store oder schick sie vom Handy.", 26, C_MATT);
+  if (s && sys == PS2) { if (ps2_bereit()) absatz(1204, 830, 580, "Startet in PS5SX2. Fox Emulator wird dabei beendet.", 25, C_MATT); else ps2_hinweis(830); }
+  else if (stand) text(1204, 842, "Spielstand vorhanden", 26, 1, C_GUT, 0); else if (!spiele_n) absatz(1204, 790, 580, "Noch keine Spiele da. Hol dir welche im Store oder schick sie vom Handy.", 26, C_MATT);
   if (stand) hilfe((const char *const[]){"x", "Weiterspielen", "q", "Neu starten", "o", "App beenden", NULL}); else hilfe((const char *const[]){"x", "Starten", "o", "App beenden", NULL});
   if (DR(KREUZ | QUADRAT)) spiel_starten(pf, s ? s->name : "C64 BASIC", stand && DR(KREUZ));
 }
@@ -459,7 +467,7 @@ static void rahmen(int x, int y, int w, int h, uint32_t c) { rund(x - 7, y - 7, 
 static void kachel_zeichnen(int x, int y, const Angebot *g, bool an) {
   if (an) rahmen(x, y, KW, KH, C_ORANGE); char c[PFAD]; const uint32_t *b = g && netz_cover(g, c, sizeof c) ? kachel(c) : NULL;
   if (b) { for (int j = 0; j < KH; j++) { int n = x + KW > B ? B - x : KW; if (n > 0) memcpy(px + (y + j) * B + x, b + j * KW, n * 4); } }
-  else { kasten(x, y, KW, KH, sys == PS1 ? 0xFF4A5064 : 0xFF33339A, 255); if (g) logo(x + KW / 2 - 50, y + 26, 100); else { kasten(x + KW / 2 - 4, y + 42, 8, 70, C_TEXT, 255); kasten(x + KW / 2 - 35, y + 73, 70, 8, C_TEXT, 255); } }
+  else { kasten(x, y, KW, KH, sys == PS2 ? 0xFF1F4F8F : sys == PS1 ? 0xFF4A5064 : 0xFF33339A, 255); if (g) logo(x + KW / 2 - 50, y + 26, 100); else { kasten(x + KW / 2 - 4, y + 42, 8, 70, C_TEXT, 255); kasten(x + KW / 2 - 35, y + 73, 70, 8, C_TEXT, 255); } }
   kasten(x, y + KH - 44, KW, 44, 0xFF0A0A16, 215); text(x + 12, y + KH - 14, g ? g->name : "Quelle hinzufügen", 23, 1, C_TEXT, KW - 24 - (g && g->da ? 34 : 0));
   if (g && g->da) { rund(x + KW - 40, y + KH - 36, 28, 28, 14, C_GUT, 255); for (int i = 0; i < 6; i++) kasten(x + KW - 33 + i, y + KH - 22 + i, 3, 4, 0xFF0B2A18, 255); for (int i = 0; i < 10; i++) kasten(x + KW - 28 + i, y + KH - 17 - i, 3, 4, 0xFF0B2A18, 255); }
 }
@@ -471,11 +479,11 @@ static void r_laden(void) {
   Angebot *g = treffer[r->von + *pl] >= 0 ? &angebote[treffer[r->von + *pl]] : NULL;
   // Grosse Vorschau
   rund(96, 208, 1728, 262, 24, C_KARTE, 235); char c[PFAD], z[400]; int tx = 480; bool da = false;
-  if (g) { char e[8]; if (netz_cover(g, c, sizeof c) && cover_laden(c)) cover_zeigen(112, 224, 340, 230); else { rund(112, 224, 340, 230, 16, sys == PS1 ? 0xFF5A6075 : 0xFF3B3BB0, 255); logo(202, 259, 160); }
+  if (g) { char e[8]; if (netz_cover(g, c, sizeof c) && cover_laden(c)) cover_zeigen(112, 224, 340, 230); else { rund(112, 224, 340, 230, 16, sys == PS2 ? 0xFF2A62B0 : sys == PS1 ? 0xFF5A6075 : 0xFF3B3BB0, 255); logo(202, 259, 160); }
     text(tx, 268, g->name, 44, 1, C_TEXT, 860); endung_gross(g->datei, e); int x = marke(tx, 288, e, format_farbe(bib_art(g->datei))); if (g->demo) x = marke(x, 288, "Demo", 0xFFF0A0E0); else if (*g->genre) x = marke(x, 288, g->genre, 0xFFD9C8FF);
     char gt[40] = ""; if (g->groesse) groesse_text(g->groesse, gt, sizeof gt); snprintf(z, sizeof z, "%s%s%s", g->autor, *g->autor && *gt ? ", " : "", gt); text(x + 4, 318, z, 25, 0, C_MATT, 1360 - x);
     text(tx, 372, *g->info ? g->info : g->datei, 27, 0, C_TEXT, 880); snprintf(z, sizeof z, "Kostenlos, Lizenz: %s", g->lizenz); if (strcmp(g->quelle, "Fox-Auswahl")) snprintf(z, sizeof z, "Lizenz: %s, %s", g->lizenz, g->quelle); text(tx, 414, z, 23, 0, C_MATT, 880);
-    da = g->da; if (da && DR(KREUZ)) { if (!bib_fertig(g->datei, g->demo, start, sizeof start)) g->da = false; snprintf(sname, sizeof sname, "%s", g->name); } else if (DR(KREUZ | QUADRAT) && st != 1) los = treffer[r->von + *pl];
+    da = g->da; if (da && DR(KREUZ)) { if (!netz_fertig(g, start, sizeof start)) g->da = false; snprintf(sname, sizeof sname, "%s", g->name); } else if (DR(KREUZ | QUADRAT) && st != 1) los = treffer[r->von + *pl];
     int kx = 1400; if (st == 1) { text(kx, 300, t, 25, 1, C_TEXT, 390); rund(kx, 322, 390, 22, 11, C_KARTE2, 255); int b = (int)(390 * a); if (b > 22) rund(kx, 322, b, 22, 11, C_ORANGE, 255); snprintf(z, sizeof z, "%d %%", (int)(a * 100)); text(kx, 384, z, 25, 1, C_TEXT, 0); }
     else { rund(kx, 288, 390, 72, 36, da ? C_GUT : C_ORANGE, 255); mitte(kx + 195, 334, da ? "Starten" : "Herunterladen", 30, 1, da ? 0xFF0B2A18 : C_DUNKEL); if (st) absatz(kx, 396, 390, t, 23, st == 2 ? C_GUT : C_ROT); }
   } else { text(128, 268, netz_laeuft_text(), 44, 1, C_TEXT, 1600); absatz(128, 322, 1500, "Trag mit dem Handy weitere Adressen ein: ein GitHub-Projekt, ein freies Spiel bei Archive.org oder eine Spieleliste. Jede Quelle bekommt hier ihr eigenes Regal. Kreuz zeigt dir den QR-Code.", 27, C_MATT); }
@@ -494,27 +502,27 @@ static void r_handy(void) {
   if (SDL_GetTicks() > bis || !bis) { bis = SDL_GetTicks() + 3000; bool ok = web_adresse(a, sizeof a); if (!ok) da = false; else if (strcmp(a, adr) || !da) { uint8_t tmp[sizeof qr]; snprintf(adr, sizeof adr, "%s", a); da = qrcodegen_encodeText(a, tmp, qr, qrcodegen_Ecc_MEDIUM, 1, 8, qrcodegen_Mask_AUTO, true); } }
   rund(96, 216, 728, 728, 24, 0xFFFFFFFF, 255);
   if (da) { int n = qrcodegen_getSize(qr), s = 624 / n, o = (728 - n * s) / 2; for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) if (qrcodegen_getModule(qr, x, y)) kasten(96 + o + x * s, 216 + o + y * s, s, s, 0xFF0B0B18, 255); } else mitte(460, 590, "Kein Netzwerk", 36, 1, 0xFF0B0B18);
-  int y = 290; text(890, y, "Spiele vom Handy schicken", 44, 1, C_TEXT, 0); static const char *const S[] = {"Handy ins gleiche WLAN wie die PS5 bringen.", "QR-Code mit der Handy-Kamera scannen.", "Spiele für C64 oder PS1 auswählen und abschicken, oder eine neue Quelle eintragen."};
+  int y = 290; text(890, y, "Spiele vom Handy schicken", 44, 1, C_TEXT, 0); static const char *const S[] = {"Handy ins gleiche WLAN wie die PS5 bringen.", "QR-Code mit der Handy-Kamera scannen.", "Spiele für C64, PS1 oder PS2 auswählen und abschicken, oder eine neue Quelle eintragen."};
   for (int i = 0; i < 3; i++) { y += 84; rund(890, y - 34, 50, 50, 25, C_ORANGE, 255); char z[2] = {'1' + i, 0}; mitte(915, y, z, 28, 1, C_DUNKEL); y = absatz(962, y, 850, S[i], 30, C_TEXT) - 42; }
   y = absatz(890, y + 90, 920, "Fox Emulator legt jede Datei selbst in den richtigen Ordner. Das Spiel kannst du danach gleich vom Handy aus starten. Die App muss dabei offen bleiben.", 27, C_MATT);
   if (da) { char z[200]; snprintf(z, sizeof z, "%s", adr); text(890, y + 50, z, 25, 0, C_MATT, 930); } if (web_verbunden()) { rund(890, y + 90, 300, 58, 29, 0xFF1D4A35, 255); mitte(1040, y + 129, "Handy verbunden", 27, 1, C_GUT); }
   hilfe((const char *const[]){"L1", "", "R1", "Bereich wechseln", NULL});
 }
 static void r_einstellungen(void) {
-  int idx[EIN_N], k = 0, von; for (int i = 0; i < EIN_N; i++) if (EIN[i].fuer & (sys == PS1 ? NUR_PS1 : NUR_C64)) idx[k++] = i;
+  int idx[EIN_N], k = 0, von; for (int i = 0; i < EIN_N; i++) if (EIN[i].fuer & (sys == PS2 ? NUR_PS2 : sys == PS1 ? NUR_PS1 : NUR_C64)) idx[k++] = i;
   int n = k + 2; blaettern(n, &wahl[3]); rollen(n, &wahl[3], &von); int w = wahl[3];
   for (int i = von; i < n && i < von + ZEILEN; i++) { int y = OBEN - 84 + (i - von) * 92; if (i == k) { char ut[300]; int us = update_stand(ut, sizeof ut); zeile(i, y, i == w, "Nach Updates suchen", us ? ut : "Installiert ist Version " FOX_VERSION, us == 3 ? "Fertig" : "", C_GUT); } else if (i == k + 1) zeile(i, y, i == w, "App beenden", "Zurück zum Homebrew-Menü", "", 0); else { char r[80]; int q = idx[i]; snprintf(r, sizeof r, "‹ %s ›", EIN[q].w[*EIN[q].wert]); zeile(i, y, i == w, EIN[q].name, EIN[q].info, r, C_ORANGE); } } leiste(n, von); karte();
-  text(1204, 284, "Steuerung im Spiel", 34, 1, C_TEXT, 0); static const char *const T64[][2] = {{"x", "Feuer"}, {"o", "Joystick hoch (springen)"}, {"q", "Leertaste"}, {"d", "Bildschirm-Tastatur"}, {"R1", "F1"}, {"L1", "RUN/STOP"}, {"L2", "Joystick-Anschluss tauschen"}, {"R2", "Vorspulen (halten)"}, {"L3", "F7"}, {"R3", "RETURN"}, {"OPTIONS", "Pause und Spielstände"}, {0}};
+  text(1204, 284, sys == PS2 ? "PS2-Spiele" : "Steuerung im Spiel", 34, 1, C_TEXT, 0); static const char *const T64[][2] = {{"x", "Feuer"}, {"o", "Joystick hoch (springen)"}, {"q", "Leertaste"}, {"d", "Bildschirm-Tastatur"}, {"R1", "F1"}, {"L1", "RUN/STOP"}, {"L2", "Joystick-Anschluss tauschen"}, {"R2", "Vorspulen (halten)"}, {"L3", "F7"}, {"R3", "RETURN"}, {"OPTIONS", "Pause und Spielstände"}, {0}};
   static const char *const TP[][2] = {{"x", "wie auf der PS1, alle Tasten"}, {"OPTIONS", "START"}, {"L3", "SELECT"}, {"R3", "Vorspulen (halten)"}, {"Touchpad", "Pause und Spielstände"}, {0}}, *const TA[][2] = {{"x", "wie auf der PS1, alle Tasten"}, {"OPTIONS", "START"}, {"L3", "und R3 zusammen: SELECT"}, {"Touchpad", "Pause und Spielstände"}, {0}};
   const char *const (*t)[2] = sys == C64 ? T64 : ein.pad ? TA : TP; int i = 0;
-  for (; t[i][0]; i++) { int y = 332 + i * 50, x = taste(1204, y, t[i][0]); text(x < 1270 ? 1290 : x + 20, y + 9, t[i][1], 26, 0, C_TEXT, 0); }
+  if (sys == PS2) { ps2_hinweis(absatz(1204, 336, 580, "PS2-Spiele laufen in der App PS5SX2. Fox Emulator zeigt deine Spiele und startet sie dort. Steuerung, Speicherkarten, Grafik und Cheats stellst du in PS5SX2 ein.\n \nPS5SX2 braucht dazu das BIOS deiner eigenen PS2 im Ordner /data/PCSX2/bios.", 26, C_TEXT) + 30); } else for (; t[i][0]; i++) { int y = 332 + i * 50, x = taste(1204, y, t[i][0]); text(x < 1270 ? 1290 : x + 20, y + 9, t[i][1], 26, 0, C_TEXT, 0); }
   if (sys == PS1) { static Uint32 zeit; static bool bios; if (!zeit || SDL_GetTicks() - zeit > 3000) { zeit = SDL_GetTicks() + 1; bios = kern_bios(); } absatz(1204, 640, 580, bios ? "Eigenes BIOS gefunden, es wird benutzt." : "Läuft ohne BIOS mit eingebautem Ersatz. Falls ein Spiel nicht startet, leg dein eigenes BIOS (scph….bin) in den Ordner „system“.", 25, C_MATT); absatz(1204, 800, 580, "Jedes Spiel hat seine eigene Speicherkarte.", 25, C_MATT); }
-  text(1204, 920, sys == PS1 ? "Version " FOX_VERSION ", Kern: PCSX-ReARMed" : "Version " FOX_VERSION ", Kern: VICE", 23, 0, C_MATT, 0);
+  text(1204, 920, sys == PS2 ? "Version " FOX_VERSION ", PS2 über PS5SX2" : sys == PS1 ? "Version " FOX_VERSION ", Kern: PCSX-ReARMed" : "Version " FOX_VERSION ", Kern: VICE", 23, 0, C_MATT, 0);
   hilfe((const char *const[]){"x", "Ändern", "L1", "", "R1", "Bereich wechseln", NULL});
   int d = DR(RECHTS | KREUZ) ? 1 : DR(LINKS) ? -1 : 0; if (w == k) { if (DR(KREUZ)) update_suchen(true); } else if (w == k + 1) { if (DR(KREUZ)) ende = true; } else if (d) { int q = idx[w], z = anzahl(EIN[q].w); *EIN[q].wert = (*EIN[q].wert + d + z) % z; ein_sichern(); }
 }
 static bool frage_ende;
-static void umschalten(void) { sys = sys == PS1 ? C64 : PS1; ein_sichern(); memset(wahl, 0, sizeof wahl); filter[0] = filter[1] = 0; cb_von[0] = vorschau_von[0] = 0; vorschau_von[0] = 1; vorschau_von[1] = 0; netz_status_weg(); bib_einlesen(); }
+static void umschalten(void) { sys = (sys + 1) % SYS_N; ein_sichern(); memset(wahl, 0, sizeof wahl); filter[0] = filter[1] = 0; cb_von[0] = vorschau_von[0] = 0; vorschau_von[0] = 1; vorschau_von[1] = 0; netz_status_weg(); bib_einlesen(); }
 static void menue(void) {
   if (web_neu()) { cb_von[0] = 0; bib_einlesen(); melde("Neues Spiel vom Handy angekommen"); netz_neu_laden(); }
   if (DR(OPTIONEN | TOUCH) && !frage_ende) { umschalten(); neu_gedrueckt = 0; }

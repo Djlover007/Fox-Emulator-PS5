@@ -1,6 +1,6 @@
 # Fox Emulator PS5
 
-C64- und PS1-Emulator für die PS5 (Jailbreak, `websrv`) im Fox-Stil. Design by Mr.Fox
+C64- und PS1-Emulator für die PS5, dazu PS2-Spieleliste mit Start über [PS5SX2](https://github.com/Swordpdf/PS5SX2) (Jailbreak, `websrv`) im Fox-Stil. Design by Mr.Fox
 
 Spieleliste mit Covern und Kategorien, freie Spiele direkt laden, Spiele vom Handy per QR-Code, Spielstände, Cheat-Suche wie beim Action Replay.
 

@@ -3,12 +3,12 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stddef.h>
-#define FOX_VERSION "2.5"
+#define FOX_VERSION "2.6"
 #define APP_NAME "Fox Emulator PS5"
 #define PFAD 1024
 
 // --- Systeme ---
-enum { C64, PS1, SYS_N };
+enum { C64, PS1, PS2, SYS_N };     // SYS_N zugleich: passt zu mehreren
 extern int sys;                     // gerade gewaehltes System
 
 // --- Speicherorte ---
@@ -79,6 +79,7 @@ void netz_status_weg(void);
 bool netz_cover(const Angebot *a, char *pfad, size_t n);
 #define QUELLEN_MAX 32
 extern char quellen[QUELLEN_MAX][400]; extern int quellen_n;
+bool netz_fertig(const Angebot *a, char *o, size_t n); // schon geladen? dann der Pfad
 bool quelle_dazu(const char *eingabe, int system, char *meldung, size_t n);
 char *netz_codes(const char *name, char *f, size_t fn); // Cheat-Datei eines PS1-Spiels
 void quelle_weg(int i);
@@ -89,6 +90,15 @@ bool web_adresse(char *out, size_t n);  // volle Adresse mit Schluessel
 bool web_spielwunsch(char *pfad, size_t n); // vom Handy: dieses Spiel starten
 bool web_neu(void);                  // es kam eine Datei an
 bool web_verbunden(void);
+
+// --- PS2 ueber PS5SX2 (ps2.c) ---
+const char *ps2_wurzel(void); bool ps2_installiert(void);
+bool ps2_format(const char *name); bool ps2_pfad(const char *pfad);
+bool ps2_zielpfad(const char *name, char *out, size_t n);
+bool ps2_lesen(const char *iso, char *nummer, size_t n); // true: ISO ist ein PS2-Spiel
+bool ps2_einsortieren(char *pfad, size_t n);             // PS2-ISO in den Ordner von PS5SX2 verschieben
+bool ps2_cover(const char *spiel, char *out, size_t n);
+bool ps2_starten(const char *spiel, char *msg, size_t n);
 
 // --- Action-Replay-Codes fuer PS1 (codes.c) ---
 #define CODES_MAX 60
@@ -125,7 +135,7 @@ void cheat_frame(void);                  // nach jedem C64-Bild
 // --- Archive (archiv.c) ---
 bool bib_ist_archiv(const char *name);
 bool bib_fertig(const char *name, bool demo, char *out, size_t n); // startbare Datei, falls schon geladen
-int archiv_auspacken(const char *datei, const char *name, bool demo, char *haupt, size_t hn, char *msg, size_t mn);
+int archiv_auspacken(const char *datei, const char *name, bool demo, bool ps2, char *haupt, size_t hn, char *msg, size_t mn);
 bool archiv_haupt(const char *name, char *out, size_t n);
 
 // --- Updates (update.c) ---

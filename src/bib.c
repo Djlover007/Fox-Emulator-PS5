@@ -48,7 +48,7 @@ static const struct { const char *e, *art, *ordner; int sys; } FORMATE[] = {
   {"d64","Diskette","Disketten"},{"g64","Diskette","Disketten"},{"d71","Diskette","Disketten"},{"d81","Diskette","Disketten"},
   {"m3u","Diskette","Disketten",SYS_N},{"t64","Kassette","Kassetten"},{"tap","Kassette","Kassetten"},{"crt","Modul","Module"},
   {"prg","Programm","Programme"},{"p00","Programm","Programme"},{"zip","Archiv","Archive",SYS_N},{"7z","Archiv","Archive",SYS_N},{"rar","Archiv","Archive",SYS_N},
-  {"cue","CD","Spiele",PS1},{"chd","CD","Spiele",PS1},{"pbp","CD","Spiele",PS1},{"iso","CD","Spiele",PS1},{"bin","CD","Spiele",PS1},{"img","CD","Spiele",PS1},{"exe","Programm","Spiele",PS1},{0}};
+  {"cue","CD","Spiele",PS1},{"chd","CD","Spiele",PS1},{"pbp","CD","Spiele",PS1},{"iso","CD","Spiele",PS1},{"bin","CD","Spiele",PS1},{"img","CD","Spiele",PS1},{"exe","Programm","Spiele",PS1},{"cso","DVD","Spiele",PS2},{"zso","DVD","Spiele",PS2},{0}};
 static int format(const char *name) {
   const char *e = strrchr(name, '.'); if (!e) return -1;
   for (int i = 0; FORMATE[i].e; i++) if (!strcasecmp(e + 1, FORMATE[i].e)) return i;
@@ -56,7 +56,7 @@ static int format(const char *name) {
 }
 bool bib_endung_ok(const char *n) { return format(n) >= 0; }
 int bib_system(const char *n) { int f = format(n); return f < 0 ? -1 : FORMATE[f].sys; }
-int bib_system_pfad(const char *p) { int y = bib_system(p); return y != SYS_N ? y : strstr(p, "/spiele/PS1/") || strcasestr(p, "/ps1/") || strcasestr(p, "/psx/") ? PS1 : C64; }
+int bib_system_pfad(const char *p) { if (ps2_pfad(p)) return PS2; int y = bib_system(p); return y != SYS_N ? y : strstr(p, "/spiele/PS1/") || strcasestr(p, "/ps1/") || strcasestr(p, "/psx/") ? PS1 : C64; }
 bool bib_ist_archiv(const char *n) { int f = format(n); return f >= 0 && !strcmp(FORMATE[f].art, "Archiv"); }
 const char *bib_art(const char *n) { int f = format(n); return f < 0 ? "" : FORMATE[f].art; }
 bool bib_ist_bild(const char *n) { const char *e = strrchr(n, '.'); return e && (!strcasecmp(e, ".png") || !strcasecmp(e, ".jpg") || !strcasecmp(e, ".jpeg")); }
@@ -77,7 +77,7 @@ bool bib_zielpfad_in(const char *name, bool demo, const char *unter, char *out, 
   s[j] = 0;
   if (!bib_endung_ok(s)) return false;
   char o[PFAD + 200]; int y = bib_system(s); if (y == SYS_N && !bib_ist_archiv(s)) y = !unter ? C64 : *unter ? PS1 : sys; // M3U
-  if (!unter) unter = "";
+  if (y == PS2) return ps2_zielpfad(s, out, n); if (!unter) unter = "";
   if (y == PS1) snprintf(o, sizeof o, "%s/spiele/PS1/%s%s%s", basis, demo ? "Demos" : "Spiele", *unter ? "/" : "", unter);
   else snprintf(o, sizeof o, "%s/spiele/%s", basis, demo && !bib_ist_archiv(s) ? "Demos" : bib_ordner(s));
   ordner_anlegen(o);
@@ -97,10 +97,19 @@ static void dazu(const char *pfad, const char *datei, const char *anzeige, int64
   snprintf(s->name, sizeof s->name, "%s", anzeige ? anzeige : datei);
   char *p = anzeige ? NULL : strrchr(s->name, '.'); if (p) *p = 0;
   for (p = s->name; *p; p++) if (*p == '_') *p = ' ';
-  snprintf(s->art, sizeof s->art, "%s", sys == PS1 && !bib_ist_archiv(datei) && strcasecmp(strrchr(datei, '.'), ".exe") ? "CD" : FORMATE[format(datei)].art);
+  snprintf(s->art, sizeof s->art, "%s", sys == PS2 ? "DVD" : sys == PS1 && !bib_ist_archiv(datei) && strcasecmp(strrchr(datei, '.'), ".exe") ? "CD" : FORMATE[format(datei)].art);
   s->groesse = groesse;
   const char *e = strrchr(datei, '.') + 1; size_t i = 0; for (; e[i] && i < 7; i++) s->endung[i] = e[i] >= 'a' && e[i] <= 'z' ? e[i] - 32 : e[i]; s->endung[i] = 0;
   s->demo = strcasestr(pfad, "/demos/") != NULL;
+}
+// PS2: dieselben Ordner, in denen PS5SX2 sucht. Auf USB nur, was sicher ein PS2-Spiel ist
+static void suchen_ps2(const char *ordner, int tiefe, bool streng) {
+  DIR *d = opendir(ordner); struct dirent *e; if (!d) return;
+  while ((e = readdir(d)) && spiele_n < 20000) { char p[PFAD]; struct stat st; if (*e->d_name == '.' || snprintf(p, sizeof p, "%s/%s", ordner, e->d_name) >= (int)sizeof p || stat(p, &st)) continue;
+    if (S_ISDIR(st.st_mode)) { if (!tiefe) suchen_ps2(p, 1, streng); continue; } const char *x = strrchr(e->d_name, '.');
+    if (!S_ISREG(st.st_mode) || !ps2_format(e->d_name) || (streng && ((!strcasecmp(x, ".iso") && !ps2_lesen(p, NULL, 0)) || (!strcasecmp(x, ".chd") && !tiefe && st.st_size < 750 << 20)))) continue;
+    dazu(p, e->d_name, NULL, st.st_size); }
+  closedir(d);
 }
 static bool endet(const char *n, const char *e) { const char *p = strrchr(n, '.'); return p && !strcasecmp(p + 1, e); }
 static void suchen(const char *ordner, int tiefe) {
@@ -123,6 +132,7 @@ static void suchen(const char *ordner, int tiefe) {
   closedir(d);
 }
 bool bib_cover(const char *sp, char *o, size_t n) {
+  if (ps2_pfad(sp)) return ps2_cover(sp, o, n);
   static const char *const E[] = {".png", ".jpg", ".jpeg", ".PNG", ".JPG"}; char b[PFAD]; snprintf(b, sizeof b, "%s", sp); char *p = strrchr(b, '.'); if (!p || p < strrchr(b, '/')) return false; *p = 0;
   for (int i = 0; i < 5; i++) { snprintf(o, n, "%s%s", b, E[i]); if (datei_da(o)) return true; }
   snprintf(o, n, "%s/cover/%s.png", basis, basisname(b)); if (datei_da(o)) return true;
@@ -133,6 +143,7 @@ static int vgl(const void *a, const void *b) {
 }
 void bib_einlesen(void) {
   char p[PFAD + 32]; spiele_n = 0; static const char *const X[SYS_N][2] = {{"c64", "C64"}, {"ps1", "psx"}};
+  if (sys == PS2) { static const char *const U[] = {"PCSX2/games", "PS5SX2/games", "games"}; snprintf(p, sizeof p, "%s/games", ps2_wurzel()); suchen_ps2(p, 0, false); for (int i = 0; i < 10; i++) for (int k = 0; k < 3; k++) { snprintf(p, sizeof p, i < 8 ? "/mnt/usb%d/%s" : "/mnt/ext%d/%s", i < 8 ? i : i - 8, U[k]); suchen_ps2(p, 0, k == 2); } if (spiele_n) qsort(spiele, spiele_n, sizeof *spiele, vgl); return; }
   snprintf(p, sizeof p, sys == PS1 ? "%s/spiele/PS1" : "%s/spiele", basis); suchen(p, 0);
   for (int k = 0; k < (sys == PS1 ? 2 : 1); k++) {
     snprintf(p, sizeof p, "/data/%s", X[sys][k]); suchen(p, 0);
